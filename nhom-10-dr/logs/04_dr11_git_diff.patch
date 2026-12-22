@@ -1,0 +1,220 @@
+﻿diff --git a/server/src/contracts.js b/server/src/contracts.js
+index 9b4123b..fd978b4 100644
+--- a/server/src/contracts.js
++++ b/server/src/contracts.js
+@@ -1,4 +1,16 @@
+ import { db } from './db.js';
++import { conflict } from './errors.js';
++
++export function assertBuildingGenderCompatible(studentGender, buildingGender, buildingName = '') {
++  if (!buildingGender || buildingGender === 'mixed') return;
++  if (studentGender !== buildingGender) {
++    const targetLabel = buildingGender === 'male' ? 'nam' : 'nữ';
++    const buildingSuffix = buildingName ? ` (${buildingName})` : '';
++    throw conflict(
++      `Giới tính sinh viên không phù hợp với khu tòa nhà dành cho ${targetLabel}${buildingSuffix}.`,
++    );
++  }
++}
+ 
+ export function today() {
+   return new Date().toISOString().slice(0, 10);
+diff --git a/server/src/routes/applications.js b/server/src/routes/applications.js
+index cc68cc5..3701293 100644
+--- a/server/src/routes/applications.js
++++ b/server/src/routes/applications.js
+@@ -3,7 +3,7 @@ import { db, transaction } from '../db.js';
+ import { authenticate, authorize } from '../middleware.js';
+ import { badRequest, conflict, forbidden, notFound } from '../errors.js';
+ import { applicationDTO } from '../serializers.js';
+-import { addMonths, createContract, today } from '../contracts.js';
++import { addMonths, assertBuildingGenderCompatible, createContract, today } from '../contracts.js';
+ 
+ const router = Router();
+ router.use(authenticate);
+@@ -117,9 +117,11 @@ router.post('/:id/approve', authorize('manager', 'admin'), (req, res) => {
+     const bed = db
+       .prepare(
+         `SELECT bd.*, r.capacity, r.status AS room_status,
++                b.gender AS building_gender, b.name AS building_name,
+                 (SELECT COUNT(*) FROM beds x WHERE x.room_id = bd.room_id AND x.status = 'occupied') AS occupied
+          FROM beds bd
+          JOIN rooms r ON r.id = bd.room_id
++         JOIN buildings b ON b.id = r.building_id
+          WHERE bd.id = ?`,
+       )
+       .get(Number(bedId));
+@@ -133,6 +135,7 @@ router.post('/:id/approve', authorize('manager', 'admin'), (req, res) => {
+     if (bed.occupied >= bed.capacity) {
+       throw conflict('Phòng đã đầy, không thể xếp thêm sinh viên.');
+     }
++    assertBuildingGenderCompatible(student.gender, bed.building_gender, bed.building_name);
+ 
+     db.prepare("UPDATE beds SET status = 'occupied' WHERE id = ?").run(bed.id);
+     db.prepare("UPDATE students SET bed_id = ?, updated_at = datetime('now') WHERE id = ?").run(
+diff --git a/server/src/routes/contracts.js b/server/src/routes/contracts.js
+index e932898..3c5cd1b 100644
+--- a/server/src/routes/contracts.js
++++ b/server/src/routes/contracts.js
+@@ -3,7 +3,13 @@ import { db, transaction } from '../db.js';
+ import { authenticate, authorize } from '../middleware.js';
+ import { badRequest, conflict, forbidden, notFound } from '../errors.js';
+ import { contractDTO, contractEventDTO, invoiceDTO } from '../serializers.js';
+-import { addMonths, createContract, logContractEvent, today } from '../contracts.js';
++import {
++  addMonths,
++  assertBuildingGenderCompatible,
++  createContract,
++  logContractEvent,
++  today,
++} from '../contracts.js';
+ 
+ const router = Router();
+ router.use(authenticate);
+@@ -139,13 +145,18 @@ router.post('/', authorize('manager', 'admin'), (req, res) => {
+   const bed = db
+     .prepare(
+       `SELECT bd.*, r.capacity, r.status AS room_status,
++              b.gender AS building_gender, b.name AS building_name,
+               (SELECT COUNT(*) FROM beds x WHERE x.room_id = bd.room_id AND x.status = 'occupied') AS occupied
+-       FROM beds bd JOIN rooms r ON r.id = bd.room_id WHERE bd.id = ?`,
++       FROM beds bd
++       JOIN rooms r ON r.id = bd.room_id
++       JOIN buildings b ON b.id = r.building_id
++       WHERE bd.id = ?`,
+     )
+     .get(bedId);
+   if (!bed) throw notFound('Không tìm thấy giường.');
+   if (bed.status !== 'available') throw conflict('Giường không còn trống.');
+   if (bed.room_status !== 'available') throw conflict('Phòng đang bảo trì hoặc đóng.');
++  assertBuildingGenderCompatible(student.gender, bed.building_gender, bed.building_name);
+ 
+   const startDate = body.startDate ? String(body.startDate).slice(0, 10) : today();
+   const endDate = body.endDate ? String(body.endDate).slice(0, 10) : addMonths(startDate, 12);
+@@ -252,16 +263,24 @@ router.post('/:id/change-room', authorize('manager', 'admin'), (req, res) => {
+   if (!bedId) throw badRequest('Vui lòng chọn giường mới.');
+   if (bedId === contract.bed_id) throw badRequest('Giường mới phải khác giường hiện tại.');
+ 
++  const student = db.prepare('SELECT id, gender FROM students WHERE id = ?').get(contract.student_id);
+   const bed = db
+     .prepare(
+       `SELECT bd.*, r.capacity, r.status AS room_status,
++              b.gender AS building_gender, b.name AS building_name,
+               (SELECT COUNT(*) FROM beds x WHERE x.room_id = bd.room_id AND x.status = 'occupied') AS occupied
+-       FROM beds bd JOIN rooms r ON r.id = bd.room_id WHERE bd.id = ?`,
++       FROM beds bd
++       JOIN rooms r ON r.id = bd.room_id
++       JOIN buildings b ON b.id = r.building_id
++       WHERE bd.id = ?`,
+     )
+     .get(bedId);
+   if (!bed) throw notFound('Không tìm thấy giường mới.');
+   if (bed.status !== 'available') throw conflict('Giường mới không còn trống.');
+   if (bed.room_status !== 'available') throw conflict('Phòng mới đang bảo trì hoặc đóng.');
++  if (student) {
++    assertBuildingGenderCompatible(student.gender, bed.building_gender, bed.building_name);
++  }
+ 
+   transaction(() => {
+     db.prepare("UPDATE beds SET status = 'available' WHERE id = ?").run(contract.bed_id);
+diff --git a/server/src/routes/invoices.js b/server/src/routes/invoices.js
+index 8d6af0e..e3ebb0e 100644
+--- a/server/src/routes/invoices.js
++++ b/server/src/routes/invoices.js
+@@ -35,21 +35,57 @@ function buildInvoiceValues({
+   electricityPrice = ELECTRICITY_PRICE,
+   waterPrice = WATER_PRICE,
+ }) {
++  const numRoomFee = Number(roomFee ?? 0);
++  const numElecStart = Number(electricityStart ?? 0);
++  const numElecEnd = Number(electricityEnd ?? 0);
++  const numWaterStart = Number(waterStart ?? 0);
++  const numWaterEnd = Number(waterEnd ?? 0);
++  const numElecPrice = Number(electricityPrice);
++  const numWaterPrice = Number(waterPrice);
++
++  const allNums = [
++    numRoomFee,
++    numElecStart,
++    numElecEnd,
++    numWaterStart,
++    numWaterEnd,
++    numElecPrice,
++    numWaterPrice,
++  ];
++  if (allNums.some((n) => !Number.isFinite(n))) {
++    throw badRequest('Giá trị tiền hoặc chỉ số điện/nước không hợp lệ.');
++  }
++  if (numRoomFee < 0) {
++    throw badRequest('Tiền phòng không được nhỏ hơn 0.');
++  }
++  if (numElecPrice < 0 || numWaterPrice < 0) {
++    throw badRequest('Đơn giá điện/nước không được nhỏ hơn 0.');
++  }
++  if (numElecStart < 0 || numElecEnd < 0 || numWaterStart < 0 || numWaterEnd < 0) {
++    throw badRequest('Chỉ số điện/nước không được âm.');
++  }
++  if (numElecEnd < numElecStart) {
++    throw badRequest('Chỉ số điện cuối kỳ phải lớn hơn hoặc bằng chỉ số đầu kỳ.');
++  }
++  if (numWaterEnd < numWaterStart) {
++    throw badRequest('Chỉ số nước cuối kỳ phải lớn hơn hoặc bằng chỉ số đầu kỳ.');
++  }
++
+   const calculated = calculateInvoice({
+-    roomFee,
+-    electricityStart,
+-    electricityEnd,
+-    waterStart,
+-    waterEnd,
+-    electricityPrice,
+-    waterPrice,
++    roomFee: numRoomFee,
++    electricityStart: numElecStart,
++    electricityEnd: numElecEnd,
++    waterStart: numWaterStart,
++    waterEnd: numWaterEnd,
++    electricityPrice: numElecPrice,
++    waterPrice: numWaterPrice,
+   });
+   return {
+     ...calculated,
+-    electricityStart: Number(electricityStart ?? 0),
+-    electricityEnd: Number(electricityEnd ?? 0),
+-    waterStart: Number(waterStart ?? 0),
+-    waterEnd: Number(waterEnd ?? 0),
++    electricityStart: numElecStart,
++    electricityEnd: numElecEnd,
++    waterStart: numWaterStart,
++    waterEnd: numWaterEnd,
+   };
+ }
+ 
+@@ -242,6 +278,9 @@ router.put('/:id', authorize('manager', 'admin'), (req, res) => {
+   const id = Number(req.params.id);
+   const current = db.prepare('SELECT * FROM invoices WHERE id = ?').get(id);
+   if (!current) throw notFound('Không tìm thấy hóa đơn.');
++  if (current.status === 'paid') {
++    throw conflict('Hóa đơn đã thanh toán không thể chỉnh sửa hoặc đảo trạng thái.');
++  }
+ 
+   const body = req.body || {};
+   const values = buildInvoiceValues({
+diff --git a/server/src/routes/users.js b/server/src/routes/users.js
+index df0e3ce..680cfe6 100644
+--- a/server/src/routes/users.js
++++ b/server/src/routes/users.js
+@@ -137,10 +137,9 @@ router.post('/:id/reset-password', (req, res) => {
+   if (!password || String(password).length < 6) {
+     throw badRequest('Mật khẩu mới phải có ít nhất 6 ký tự.');
+   }
+-  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(
+-    hashPassword(String(password)),
+-    id,
+-  );
++  db.prepare(
++    'UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?',
++  ).run(hashPassword(String(password)), id);
+   res.json({ updated: true });
+ });
+ 

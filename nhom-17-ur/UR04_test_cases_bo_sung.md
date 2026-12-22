@@ -1,0 +1,18 @@
+# Nhóm 17 (ASHES) — UR04: Thiết kế và Thực hiện Kiểm thử Độc lập
+
+- **Rà soát bộ test của Nhóm 17:** Nhóm có 34 file test case hộp đen (`next_nest/report/us/testcase/tc-01..34.md`, 510 test case), 680 unit test Jest và 488 lệnh e2e API.
+- **Khoảng trống phát hiện sau rà soát:** Bộ test của nhóm chủ yếu kiểm tra đường chuẩn và lỗi validation ở tầng API, **bỏ sót** các kịch bản: (1) hiển thị nhãn trạng thái phòng `MAINTENANCE` / `VACANT` sắp hiệu lực trên UI Khoản phát sinh; (2) hành vi UI khi mất mạng (offline) lúc thực hiện mutation; (3) trạng thái khởi tạo mặc định màn Báo cáo lợi nhuận; (4) bảo vệ dữ liệu biểu mẫu dài khi tải lại trang (F5).
+
+---
+
+## Bộ 5 Test Cases bổ sung độc lập (Dữ liệu tự tạo & Kết quả thực thi trên `cb83bb1`)
+
+| TC ID | Loại | Đối tượng / US | Dữ liệu đầu vào tự tạo | Các bước thực hiện | Kết quả mong đợi | Kết quả thực tế | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-UR-01** | Ngoại lệ trạng thái | `/billing/extra-charges` (`US-16`) | Tài khoản `quanly01`; kỳ `12/2026`; phòng `P103` (`MAINTENANCE`) và `P302` (`VACANT`, có HĐ sắp hiệu lực). | Mở `/billing/extra-charges` → chọn kỳ `12/2026` → mở dropdown chọn phòng. | `P103` hiển thị rõ `Đang bảo trì` (hoặc không cho chọn); `P302` hiển thị đúng trạng thái có hợp đồng sắp hiệu lực. | `P103` hiện `Phòng P103 · Chưa phát hành` giống phòng đang thuê; `P302` hiện `Phòng trống` (`extra-charges-client.tsx:107-115`). | **FAIL (`F-U1`)** |
+| **TC-UR-02** | Ngoại lệ mạng | `/me/requests` (`US-31`) | Tài khoản `nguoithue_p101`; tiêu đề tự tạo `"Kiểm tra mất mạng khi gửi yêu cầu sửa ổ cắm"`. | Nhập tiêu đề → bật chế độ Offline trong DevTools → bấm **Gửi yêu cầu** → đợi 12 giây → bật lại mạng. | Hiển thị thông báo lỗi kết nối tiếng Việt và mở lại nút gửi sau timeout (8–10s). | Nút kẹt cứng ở `Đang gửi…` suốt >12s không có thông báo lỗi; khi bật lại mạng tự âm thầm gửi đi. | **FAIL (`F-U2`)** |
+| **TC-UR-03** | Trải nghiệm mặc định | `/reports/profit` (`US-25`) | Tài khoản `chunha01`; mở trực tiếp menu *Báo cáo → Thu, chi và lợi nhuận* (không truyền query string). | So sánh hành vi vừa mở trang giữa `/reports/revenue` và `/reports/profit`. | Cả 2 báo cáo tài chính cùng tự nạp sẵn khoảng mặc định (ví dụ 6 tháng gần nhất). | `/reports/revenue` nạp sẵn 6 tháng; `/reports/profit` trống hoàn toàn (`from=""`, `to=""`), buộc chọn lại. | **FAIL (`F-U3`)** |
+| **TC-UR-04** | Dữ liệu biên & Bảo mật | `/me/requests` & `/login` (`US-31`, `US-01`) | Nhập tiêu đề 4 ký tự `"Hỏng"` và tiêu đề rỗng trên `/me/requests`; nhập sai mật khẩu 5 lần liên tiếp cho 1 tài khoản. | Gửi form yêu cầu với dữ liệu biên/rỗng; thực hiện 5 lần sai mật khẩu. | Chặn tiêu đề rỗng và `< 5` ký tự bằng thông báo tiếng Việt rõ ràng; tự khóa 15 phút sau 5 lần sai. | Chặn đúng form rỗng (`40c_edge_req_empty.png`); khóa đúng 15 phút sau 5 lần sai (`53_edge_5_wrong_pw.png`). | **PASS** |
+| **TC-UR-05** | Ngoại lệ thao tác | `/contracts/new` (`US-07`) | Tài khoản `quanly01`; nhập dở 10 trường thông tin khách mới (`Nguyễn Văn Kiểm Thử`, SĐT `0912345678`, tiền cọc `3.000.000`). | Khi đang nhập dở, bấm `F5` (tải lại trang) hoặc bấm menu rời trang. | Trình duyệt hỏi xác nhận trước khi rời biểu mẫu đang nhập dở để tránh mất công nhập. | Trang tải lại ngay lập tức, mất toàn bộ dữ liệu đang nhập (ghi nhận mức góp ý UX ở `UR03`). | **Góp ý UX** |
+
+- **Ảnh minh chứng:** [54_bug_extra_charges.png](./screenshots/54_bug_extra_charges.png), [43b_edge_offline_clean.png](./screenshots/43b_edge_offline_clean.png), [35_nv08_profit.png](./screenshots/35_nv08_profit.png), [53_edge_5_wrong_pw.png](./screenshots/53_edge_5_wrong_pw.png), [40c_edge_req_empty.png](./screenshots/40c_edge_req_empty.png).
