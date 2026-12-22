@@ -1,0 +1,18 @@
+﻿
+================ HTTP SERVER: BEFORE_1b08d17 (port 4311) ================
+GET /api/health -> 200 {"ok":true,"service":"QLKTX API"}
+DR01 Login -> admin:200, quanly:200, sv01:200
+DR01 Query -> buildings:3, target female building=B (Tòa nhà B), available bedId=20
+DR-D01 POST /api/applications/7/approve (male -> female bld B) -> HTTP 200 | APPROVED
+DR-D02a PUT /api/invoices/9 (paid -> unpaid) -> HTTP 200 | status=unpaid
+DR-D02b POST /api/invoices (roomFee=-500000) -> HTTP 201 | total=-420000
+DR-D03 GET /api/auth/me (old JWT after Admin reset) -> HTTP 200 | user=sv01
+
+================ HTTP SERVER: AFTER_25e49d3 (port 4312) ================
+GET /api/health -> 200 {"ok":true,"service":"QLKTX API"}
+DR01 Login -> admin:200, quanly:200, sv01:200
+DR01 Query -> buildings:3, target female building=B (Tòa nhà B), available bedId=20
+DR-D01 POST /api/applications/7/approve (male -> female bld B) -> HTTP 409 | Giới tính sinh viên không phù hợp với khu tòa nhà dành cho nữ (Tòa nhà B).
+DR-D02a PUT /api/invoices/9 (paid -> unpaid) -> HTTP 409 | Hóa đơn đã thanh toán không thể chỉnh sửa hoặc đảo trạng thái.
+DR-D02b POST /api/invoices (roomFee=-500000) -> HTTP 400 | Tiền phòng không được nhỏ hơn 0.
+DR-D03 GET /api/auth/me (old JWT after Admin reset) -> HTTP 401 | Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại.

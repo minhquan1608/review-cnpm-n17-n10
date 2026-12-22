@@ -1,6 +1,6 @@
 # Nhóm 10 (QLKTX) — DR09: Xác định Công sức và Đóng góp Thành viên qua GitHub
 
-- **Nguồn đối chiếu:** Lịch sử Git tại commit `1b08d17` (`git shortlog -sn --no-merges 1b08d17`, tổng **153 commit non-merge + 35 merge = 188 commit**) đối chiếu với khai báo trong `172880_SE_Nhóm 10_Checklist_V2.xlsx` (sheet `Thành viên & Đóng góp`) và `docs/18-sprint-backlog.md`.
+- **Nguồn đối chiếu:** Lịch sử Git tại commit `1b08d1700707767e35848165f3f2ba056267690c` (`git shortlog -sn --no-merges 1b08d17`, tổng **153 commit non-merge + 35 merge = 188 commit**) đối chiếu với khai báo trong `172880_SE_Nhóm 10_Checklist_V2.xlsx` (sheet `Thành viên & Đóng góp`) và `docs/18-sprint-backlog.md`.
 - **Nguyên tắc khách quan:** Lịch sử Git chỉ phản ánh thao tác đẩy/gộp mã lên GitHub (không ghi nhận phân tích yêu cầu, họp nhóm, làm offline trước khi upload hộ), nên được dùng để đối chiếu xác minh chứ không để quy chụp cá nhân.
 
 ---
@@ -20,6 +20,6 @@
 
 ## Kết luận tổng hợp `DR09`
 1. **Số lượng commit khớp số học 100%** với bảng Checklist v2 (`153` non-merge + `35` merge = `188`), **nhưng chất lượng dấu vết Git lệch đáng kể so với thực chất**:
-   - **32 commit rỗng** (chiếm >20% tổng commit non-merge) và **16/35 PR không thay đổi nội dung**.
+   - **32 commit rỗng** (chiếm >20% tổng commit non-merge) và **19/35 merge commit không thay đổi nội dung** khi đo bằng `git diff <merge>^1 <merge> --stat` (trong bảng Checklist v2 nhóm ghi nhận 16 PR *"nội dung không đổi"*).
    - **~95% commit đẩy qua GitHub Web UI** với message mơ hồ (`"Add files via upload"`), và **>50% commit dồn vào tuần cuối** (riêng ngày 14/12 có 92 commit).
 2. **Đánh giá:** Nhóm nhiều khả năng làm việc offline rồi upload dồn cuối mỗi sprint hoặc upload hộ qua tài khoản trưởng nhóm kiến trúc (`PhanPhamTuanAnh`), dẫn tới số liệu commit chưa phản ánh chính xác tiến độ làm việc liên tục từng tuần.

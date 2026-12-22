@@ -14,10 +14,10 @@
 - **Slide:** `next_nest/report/slides/bao-cao-ashes.pdf` (31 trang).
 - **Video demo (từ Checklist v2 dòng 51):** [Link Google Drive Video demo Nhóm 17](https://drive.google.com/file/d/1xzKEgoKuUrU40RAnNH7CRP56MUQsjGCz/view?usp=sharing) — kịch bản quay trên bản live `https://ashes.eladevz.site`.
 
-| Hạng mục đối chiếu | Nội dung Slide / Video demo trình bày | Thực tế kiểm thử E2E độc lập | Điểm chưa thể hiện / Sai lệch phát hiện |
+| Hạng mục đối chiếu | Nội dung Slide / Video demo trình bày | Thực tế kiểm thử E2E độc lập trên `cb83bb1` | Điểm chưa thể hiện / Sai lệch phát hiện |
 | :--- | :--- | :--- | :--- |
 | **Chu trình lập HĐ → Hóa đơn → Thu tiền → Báo cáo** | Demo suôn sẻ trên dữ liệu sẵn có của bản live `ashes.eladevz.site`. | **Khớp:** Luồng nghiệp vụ chính hoạt động tốt, đồng bộ số liệu chính xác giữa các vai trò. | Video chỉ chạy đường chuẩn (happy path) trên bản live đã dựng sẵn. |
-| **Khoản phát sinh & Báo cáo lợi nhuận** | Slide giới thiệu đầy đủ 34/34 story hoàn thiện 100%. | **Lệch (`F-U1`, `F-U3`):** Dropdown Khoản phát sinh gắn sai nhãn phòng `P103` (bảo trì) và `P302`; màn hình Báo cáo lợi nhuận mở lên trống hoàn toàn khác Báo cáo doanh thu. | Không xuất hiện trong kịch bản demo đường chuẩn. |
-| **Người thuê gửi yêu cầu khi mạng yếu/mất mạng** | Video demo gửi yêu cầu thành công trong điều kiện mạng ổn định. | **Lệch (`F-U2`):** Khi mất mạng, nút treo cứng ở `Đang gửi…` không báo lỗi. | Chưa kiểm thử ngoại lệ kết nối trong kịch bản demo. |
+| **Khoản phát sinh (`US-16`)** | Slide & Bug Report công bố `34/34` story hoàn thiện 100% và `BUG-09` (giữ kỳ từ URL) đã sửa. | **Lệch (`UR-F01`, `UR-F03`):** Dropdown gắn nhãn `Chưa phát hành` cho phòng bảo trì `P103` và `Phòng trống` cho `P302`; khi chọn kỳ cũ rồi F5 vẫn bị mất kỳ đang chọn vì code không lưu kỳ vào URL. | Không xuất hiện trong kịch bản demo đường chuẩn. |
+| **Người thuê gửi yêu cầu khi mạng yếu/mất mạng (`US-31`)** | Video demo gửi yêu cầu thành công trong điều kiện mạng ổn định. | **Lệch (`UR-F02`):** Khi mất mạng, nút treo cứng ở `Đang gửi…` không báo lỗi. | Chưa kiểm thử ngoại lệ kết nối trong kịch bản demo. |
 
 - **Ảnh chuỗi E2E:** [18_nv04_contract_created.png](./screenshots/18_nv04_contract_created.png), [26_nv05_preview_12_2026.png](./screenshots/26_nv05_preview_12_2026.png), [29_nv06_payment_saved.png](./screenshots/29_nv06_payment_saved.png), [33b_nv07_chunha_approved.png](./screenshots/33b_nv07_chunha_approved.png), [34b_nv07_p101_sync.png](./screenshots/34b_nv07_p101_sync.png).
