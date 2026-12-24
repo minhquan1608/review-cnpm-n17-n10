@@ -1,16 +1,17 @@
 # Nhóm 10 (QLKTX) — DR01 đến DR04: Tiếp nhận, Sprint Backlog, Truy vết & UML/ERD
 
-- **Repo & Commit giao nộp:** `trantuan321/ktx-management`, nhánh `main`, commit `1b08d1700707767e35848165f3f2ba056267690c` (`19/12/2026`).
+- **Repo & Commit giao nộp:** `trantuan321/ktx-management`, nhánh `main`, commit `1b08d1700707767e35848165f3f2ba056267690c` (`19/12/2026 23:14`).
 
 ---
 
-## 1. DR01 — Tiếp nhận và chạy lại sản phẩm ở local (không dùng link demo nhóm)
+## 1. DR01 — Tiếp nhận, build và chạy lại sản phẩm ở local (không dùng link demo nhóm)
 
 - **Môi trường độc lập:** Windows 11, Node.js `v22.23.5`, npm `10.9.9`, SQLite (`node:sqlite` tích hợp sẵn, không cần native addon).
 - **Quy trình thực hiện & minh chứng chạy thực tế:**
   1. Clone/checkout đúng commit bàn giao `1b08d17`, cài đặt `npm ci`.
-  2. Chạy bộ kiểm thử tự động trên DB SQLite tạm: `npm test` → **17/17 PASS** (`3.88s`, 1 test hiệu năng opt-in skipped).
-  3. Khởi chạy thực tế máy chủ Express (`node server/src/index.js`, cổng `4311`, DB SQLite mới trong `os.tmpdir()`) và thực hiện trực tiếp các nghiệp vụ qua HTTP (`GET /api/health`, đăng nhập 3 vai trò, truy vấn tòa nhà/phòng/giường, gửi & duyệt đơn đăng ký, tạo & thanh toán hóa đơn) — xem log chạy ứng dụng thực tế tại [logs/05_app_http_before_vs_after.txt](./logs/05_app_http_before_vs_after.txt).
+  2. Chạy build frontend production: `npm run build` (`vite build` workspace `client`) → **exit code 0** (`dist/assets/index-CQCBwbxv.js 330.06 kB`, built in `1.22s`) — xem log tại [logs/06_dr01_npm_run_build.txt](./logs/06_dr01_npm_run_build.txt).
+  3. Chạy bộ kiểm thử tự động trên DB SQLite tạm: `npm test` → **17/17 PASS** (`3.88s`, 1 test hiệu năng opt-in skipped).
+  4. Khởi chạy thực tế máy chủ Express (`node server/src/index.js`, cổng `4311`, DB SQLite mới trong `os.tmpdir()`) và thực hiện trực tiếp các nghiệp vụ qua HTTP (`GET /api/health`, đăng nhập 3 vai trò, truy vấn tòa nhà/phòng/giường, gửi & duyệt đơn đăng ký, tạo & thanh toán hóa đơn) — xem log chạy ứng dụng thực tế tại [logs/05_app_http_before_vs_after.txt](./logs/05_app_http_before_vs_after.txt).
 - **Vấn đề phát sinh ghi nhận khi tiếp nhận:**
   - `docs/23-deployment.md` & `Dockerfile` cấu hình Node 24 trong khi `README.md` ghi `>= 22.5` và `package.json` thiếu trường `"engines"`.
   - Trong `172880_SE_Nhóm 10_Checklist_V2.xlsx` dòng 36 cột O vẫn ghi `client/dist` dù ở commit `1b08d17` nhóm đã xóa `client/dist` và `server/data/ktx.db*` khỏi repo.
@@ -49,7 +50,7 @@
 
 ### 4.2. Đối chiếu ≥ 2 cụm bảng có quan hệ trong ERD (`docs/05-erd.md`) với `schema.sql` & DB thực tế
 1. **Cụm bảng `USERS` ↔ `STUDENTS`:**
-   - **Sai lệch ERD vs DB thực tế:** Trong `docs/05-erd.md` (dòng 81–94), bảng `USERS` liệt kê **10 cột** (`id, username, password_hash, role, full_name, email, phone, student_id, is_active, created_at`), **thiếu 2 cột quan trọng `must_change_password` và `token_version`** hiện có trong 12 cột của bảng `users` tại `server/src/schema.sql:77-90` (được thêm ở Sprint 3.5 nhưng quên cập nhật ERD).
+   - **Sai lệch ERD vs DB thực tế (`202416324-DR04-01-04`):** Trong `docs/05-erd.md` (dòng **87–98**), bảng `USERS` liệt kê **10 cột** (`id, username, password_hash, role, full_name, email, phone, student_id, is_active, created_at`), **thiếu 2 cột bảo mật `must_change_password` và `token_version`** hiện có ở dòng 95–96 trong 12 cột của bảng `users` tại `server/src/schema.sql` (dòng **85–98**, được thêm ở Sprint 3.5 nhưng quên cập nhật ERD).
 2. **Cụm bảng `BUILDINGS` ↔ `ROOMS` ↔ `BEDS` ↔ `STUDENTS` ↔ `CONTRACTS` ↔ `INVOICES`:**
    - Khóa ngoại và `UNIQUE INDEX ux_students_bed` chống trùng giường được cài đặt tốt trong `schema.sql`.
-   - `buildings.gender` (`CHECK (gender IN ('male', 'female', 'mixed'))`) và `rooms.price_per_month >= 0` có ràng buộc ở DB, nhưng ở bảng `invoices` chưa có ràng buộc `CHECK (room_fee >= 0)` và tầng ứng dụng chưa kiểm tra đồng bộ giới tính tòa nhà (`DR-D01`, `DR-D02`).
+   - `buildings.gender` (`CHECK (gender IN ('male', 'female', 'mixed'))`) và `rooms.price_per_month >= 0` (`schema.sql` dòng **36**) có ràng buộc ở DB, nhưng ở bảng `invoices` chưa có ràng buộc `CHECK (room_fee >= 0)` và tầng ứng dụng chưa kiểm tra đồng bộ giới tính tòa nhà (`DR-D01`, `DR-D02`).

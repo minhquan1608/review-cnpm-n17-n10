@@ -1,0 +1,13 @@
+=== NHOM 17 (ASHES) LIVE UI SCREENSHOTS ON cb83bb1 ===
+Timestamp: 2026-12-25 00:42:43 +07:00
+git rev-parse HEAD: cb83bb10d6a2d2202a4ecc10810cb9379097e27c
+Screenshots verified:
+- 55a_cb83bb1_p103_dropdown.png (dropdown hiển thị 'Phòng P103 · Chưa phát hành')
+- 55b_cb83bb1_p103_409_rejected.png (bấm Lưu cho P103 bị từ chối 409 'Phòng không có hợp đồng hiệu lực hoặc sắp hiệu lực')
+- 56a_cb83bb1_bug09_before_f5.png (chọn Kỳ 11/2026, URL giữ nguyên /billing/extra-charges)
+- 56b_cb83bb1_bug09_after_f5.png (sau F5 nhảy lại Kỳ 12/2026)
+- 57_cb83bb1_offline_stuck.png (mất mạng, tiêu đề 'Kiểm tra mất mạng sạch', nút treo 'Đang gửi...' >12s)
+- 58_cb83bb1_tenant_cancelled.png (tab Lịch sử thanh toán lộ chuỗi '(CANCELLED)')
+
+Offline /me/requests after 12.5s: {"text":"Đang gửi…","disabled":true}
+  [SCREENSHOT] 57_cb83bb1_offline_stuck.png (101 KB) @ 2026-12-25 00:42:42

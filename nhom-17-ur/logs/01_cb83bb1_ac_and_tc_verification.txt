@@ -1,0 +1,43 @@
+=== NHOM 17 (ASHES) LIVE VERIFICATION ON cb83bb1 ===
+Timestamp: 2026-12-25 00:46:08 +07:00
+git rev-parse HEAD: cb83bb10d6a2d2202a4ecc10810cb9379097e27c
+
+Seeded periods: 2026-12(37999bd1), 2026-11(57c291a5), 2026-10(38b361a2)
+Room statuses: P101=OCCUPIED, P102=OCCUPIED, P103=MAINTENANCE, P104=VACANT, P202=OCCUPIED, P203=VACANT, P303=VACANT
+
+--- PART 1: US-16 (6 ACs) & 5 TCs from tc-16.md ---
+Current period 2026-12: unissued=P102(READY), issued=P101
+[PASS] US-16 | AC-16-01 / TC-16-01 | Expected: 201 & xuất hiện trong preview (150000) | Actual: HTTP 201, previewLineAmount=150000
+[PASS] US-16 | AC-16-02 / TC-16-02 | Expected: 400 VALIDATION_ERROR cả 4 ca sai | Actual: empty=400, >100=400, amt0=400, float=400
+[PASS] US-16 | AC-16-03 / TC-16-07 | Expected: 409 PERIOD_ALREADY_ISSUED | Actual: HTTP 409 (PERIOD_ALREADY_ISSUED)
+[PASS] US-16 | AC-16-04 / TC-16-08 | Expected: 204 & biến mất khỏi preview | Actual: HTTP 204, stillInPreview=false
+[PASS] US-16 | AC-16-05 / TC-16-10 | Expected: P104=409, P103=409 ROOM_NOT_OCCUPIED, badPeriod=404 | Actual: P104=409(ROOM_NOT_OCCUPIED), P103=409(ROOM_NOT_OCCUPIED), badPeriod=404
+[PASS] US-16 | AC-16-06 | Expected: 403 FORBIDDEN cho KT, CN, NT | Actual: KT=403, CN=403, NT=403
+
+--- PART 2: TC-UR-06 (Ranh giới ngày bắt đầu hợp đồng vs ngày cuối kỳ) ---
+[PASS] UR04-B03 | TC-UR-06 | Expected: P203(start=2026-12-31)=201; P303(start=2027-01-01)=409 ROOM_NOT_OCCUPIED | Actual: cA=201, cB=201 -> ecA=201, ecB=409(ROOM_NOT_OCCUPIED)
+
+--- PART 3: US-25 (5 ACs) ---
+[PASS] US-25 | AC-25-01 | Expected: 200 & trả đủ 12 tháng tăng dần | Actual: HTTP 200, count=12
+[PASS] US-25 | AC-25-02 | Expected: profit == revenue - expenses & có expensesByCategory | Actual: HTTP 200, rev=10515000, exp=750000, profit=9765000, cats=2
+[PASS] US-25 | AC-25-03 | Expected: Tháng không phát sinh: rev=0, exp=0, profit=0, cats=[] | Actual: HTTP 200, m0={"month":"2026-01","revenue":0,"expenses":0,"profit":0,"expensesByCategory":[]}
+[PASS] US-25 | AC-25-04 | Expected: 400 cho đảo thứ tự, >12 tháng, sai định dạng | Actual: rev=400, >12=400, bad=400
+[PASS] US-25 | AC-25-05 | Expected: anon=401, QL/NT=403 | Actual: anon=401, QL=403, NT=403
+
+--- PART 4: US-31 (14 ACs) ---
+[PASS] US-31 | AC-31-01 | Expected: 201, status=NEW | Actual: HTTP 201, status=NEW, id=21a422cb
+[PASS] US-31 | AC-31-02 | Expected: empty/4/101=400, len5=201 | Actual: empty=400, 4=400, 101=400, 5=201
+[PASS] US-31 | AC-31-03 | Expected: 1001=400, 1000=201 | Actual: 1001=400, 1000=201
+[PASS] US-31 | AC-31-04 | Expected: roomId=400, occupantChange=400 | Actual: roomId=400, mixOcc=400
+[PASS] US-31 | AC-31-05 | Expected: 200 & chỉ gồm yêu cầu P101 | Actual: HTTP 200, count=5, onlyP101=true
+[PASS] US-31 | AC-31-06 | Expected: lọc=200 & PATCH IN_PROGRESS=200 | Actual: list=200(n=4), patch=200(IN_PROGRESS)
+[PASS] US-31 | AC-31-07 | Expected: PATCH DONE=200 & gửi thông báo cho NT | Actual: patch=200(DONE), notif 3->4
+[PASS] US-31 | AC-31-08 | Expected: empty/501=400, valid REJECTED=200 | Actual: empty=400, 501=400, ok=200(REJECTED)
+[PASS] US-31 | AC-31-09 | Expected: 409 cho cả 3 chuyển trạng thái sai | Actual: done->prog=409, rej->prog=409, new->done=409
+[PASS] US-31 | AC-31-10 | Expected: 409 cho sai loại thao tác | Actual: patchOnOcc=409, approveOnMaint=409
+[PASS] US-31 | AC-31-11 | Expected: Chuyển Hoàn thành không tự sinh khoản thu; QL thêm thủ công qua US-16 | Actual: Verified: toDone không tạo extra_charge; QL thêm/xóa thủ công ở AC-16-01
+[PASS] US-31 | AC-31-12 | Expected: POST=403 (chỉ đọc), GET=200 | Actual: POST=403, GET=200
+[PASS] US-31 | AC-31-13 | Expected: 403 cả 4 ca sai quyền | Actual: KT=403, CN=403, NT_list=403, NT_patch=403
+[PASS] US-31 | AC-31-14 | Expected: 401 cho cả GET và POST chưa đăng nhập | Actual: GET=401, POST=401
+
+=== SUMMARY: 26/26 PASS (25 ACs + 5 tc-16 black-box TCs + TC-UR-06 boundary) ===
