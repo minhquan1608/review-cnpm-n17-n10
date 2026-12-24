@@ -23,7 +23,7 @@
 - **Phản hồi của nhóm phát triển:** Chưa gửi.
 
 ### DR-D02 (`202416324-DR03-01-02`, Mức L3): Cho phép sửa và đảo ngược hóa đơn đã thanh toán `paid → unpaid` (lỗi chính) & chấp nhận tiền phòng âm (lỗi phụ)
-- **Vị trí lỗi:** `server/src/routes/invoices.js:244-289` (`PUT /:id`) và `server/src/routes/invoices.js:28-51` (`buildInvoiceValues`).
+- **Vị trí lỗi:** `server/src/routes/invoices.js:241-288` (`PUT /:id`) và `server/src/routes/invoices.js:29-54` (`buildInvoiceValues`).
 - **Căn cứ xác định lỗi:**
   1. **Lỗi chính (máy trạng thái `paid`):** Tài liệu `docs/13-quy-tac-tinh-phi.md` mục 4 (dòng 58–72) quy định rõ: `paid --> paid : Chỉ xem, không sửa chỉ số` và bảng trạng thái ghi `paid | Đã thanh toán | Xem; lưu paid_at`.
   2. **Lỗi phụ (tiền phòng âm):** Theo `docs/13:20-34` và `schema.sql:36`, tiền phòng lấy từ giá phòng (`rooms.price_per_month >= 0`) nên không thể nhận giá trị âm.
@@ -34,9 +34,9 @@
 - **Phản hồi của nhóm phát triển:** Chưa gửi.
 
 ### DR-D03 (`202416324-DR03-01-03`, Mức L3): Admin đặt lại mật khẩu không thu hồi JWT cũ
-- **Vị trí lỗi:** `server/src/routes/users.js:132-143` (`POST /:id/reset-password`).
+- **Vị trí lỗi:** `server/src/routes/users.js:132-145` (`POST /:id/reset-password`).
 - **Căn cứ xác định lỗi:** Commit `1b08d17`; đối chiếu với `server/src/middleware.js` (xác thực `payload.tv === user.token_version`) và `server/src/routes/auth.js:85` (có tăng `token_version = token_version + 1` khi tự đổi mật khẩu).
-- **Root Cause:** Câu lệnh SQL ở `users.js:139` chỉ chạy `UPDATE users SET password_hash = ? WHERE id = ?`, bỏ sót `token_version = token_version + 1`.
+- **Root Cause:** Câu lệnh SQL ở `users.js:140` chỉ chạy `UPDATE users SET password_hash = ? WHERE id = ?`, bỏ sót `token_version = token_version + 1`.
 - **Cách tái hiện:** Tái hiện lần đầu `20/12/2026 17:57`; chạy lại `DR11-DR-D03` trên `4c2c30c` (`23/12/2026 02:06`) → đăng nhập `sv01` lấy `oldToken` → Admin reset mật khẩu `sv01` → gọi `GET /api/auth/me` bằng `oldToken` vẫn trả **`200 OK`** thay vì `401 Unauthorized`.
 - **Phạm vi ảnh hưởng:** Tương tác giữa quản trị tài khoản (`users.js`) và xác thực phiên (`middleware.js` / `auth.js`) — phiên bị lộ vẫn hoạt động sau khi Admin reset mật khẩu.
 - **Phản hồi của nhóm phát triển:** Chưa gửi.

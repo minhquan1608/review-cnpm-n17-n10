@@ -33,7 +33,7 @@ Nguồn: `git show 22fdb69` (PR #18) và `git show 02e4f53` (PR #5) trên `trant
 
 ### PR #5 — `Merge pull request #5 from trantuan321/trantuan321-patch-2`
 - **Merge SHA:** `561e546` (commit con `02e4f53`, ngày `14/12/2026`, tác giả: `PhanPhamTuanAnh`).
-- **Phạm vi thay đổi thực tế (`git show 02e4f53`):** `server/src/app.js` (`+40 / -1`), `server/src/config.js` (`+5`), `server/src/db.js` (`+2 / -1`).
+- **Phạm vi thay đổi thực tế (`git show 02e4f53`):** `server/src/app.js` (`+39 / -1`), `server/src/config.js` (`+5`), `server/src/db.js` (`+1 / -1`) — tổng `+45 / -2` dòng.
 - **Mục đích thực tế của PR:** Đăng ký các route mới và cấu hình middleware trong `app.js`, cập nhật khởi tạo DB ở `db.js`, và bổ sung 3 hằng số đơn giá (`ELECTRICITY_PRICE`, `WATER_PRICE`, `TRANSFER_FEE`) trong `config.js`.
 - **Phân tích lỗi bảo trì & bảo mật:**
   1. **Nhận xét trên dòng PR thay đổi:** Trong `config.js`, 3 biến môi trường mới đọc bằng `Number(process.env.ELECTRICITY_PRICE || 3500)` không kiểm tra `Number.isFinite` hay `>= 0` (nếu cấu hình nhầm chuỗi chữ hoặc số âm sẽ làm sai toàn bộ phép tính hóa đơn); `app.js` gom nhiều thay đổi cùng lúc nhưng commit message chỉ ghi `"Add files via upload"` qua GitHub Web UI.
