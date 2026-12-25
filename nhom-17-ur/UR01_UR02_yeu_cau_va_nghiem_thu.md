@@ -1,9 +1,9 @@
 # Nhóm 17 (ASHES) — UR01 & UR02: Rà soát Yêu cầu người dùng & Nghiệm thu chức năng
 
 - **Repo & Commit giao nộp:** `BooZDev/mini-apartment-management`, nhánh `main`, commit `cb83bb10d6a2d2202a4ecc10810cb9379097e27c` (`21/12/2026 21:38`).
-- **Thời điểm chạy xác minh trực tiếp trên `cb83bb1`:** `25/12/2026 00:38–00:46` (log API tự động 25 AC tại [logs/01_cb83bb1_ac_and_tc_verification.txt](./logs/01_cb83bb1_ac_and_tc_verification.txt) và log chụp ảnh giao diện tại [logs/02_cb83bb1_ui_screenshots_log.txt](./logs/02_cb83bb1_ui_screenshots_log.txt)).
-- **Đối tượng rà soát:** `BusinessProblem.md`, `UserStories.md`, `PrioritizedBacklog.md`, 3 đặc tả chi tiết `us-16.md` (6 AC), `us-25.md` (5 AC), `us-31.md` (14 AC), `bug-report.md` và `172880_SE_17_Checklist_v2.xlsx`.
-- **Nguyên tắc lựa chọn:** Chọn **3 User Stories thuộc 3 nhóm nghiệp vụ cốt lõi khác nhau** (không chọn chức năng phổ dụng như đăng nhập/đăng xuất).
+- **Thời điểm chạy xác minh trực tiếp trên `cb83bb1`:** `25/12/2026 15:03–15:06` (log API tự động 23 AC + 4 lỗi L3/L4 tại [logs/03_cb83bb1_l3_l4_and_23ac_verification.txt](./logs/03_cb83bb1_l3_l4_and_23ac_verification.txt) và log chụp ảnh giao diện tại [logs/04_cb83bb1_l3_l4_screenshots_log.txt](./logs/04_cb83bb1_l3_l4_screenshots_log.txt)).
+- **Đối tượng rà soát:** `BusinessProblem.md`, `UserStories.md`, `PrioritizedBacklog.md`, `BusinessRules.md`, 3 đặc tả chi tiết `us-10.md` (7 AC), `us-09.md` (10 AC), `us-16.md` (6 AC), `bug-report.md` và `172880_SE_17_Checklist_v2.xlsx`.
+- **Nguyên tắc lựa chọn:** Chọn **3 User Stories thuộc 3 nhóm nghiệp vụ cốt lõi khác nhau** (Cổng người thuê & người ở `US-10`, Vòng đời hợp đồng & thanh lý/cọc `US-09`, Khoản thu/khoản phát sinh & hóa đơn `US-16` — không chọn chức năng phổ dụng như đăng nhập/đăng xuất) và **chỉ giữ lại 04 lỗi có độ phức tạp cao mức L3 và L4** (loại bỏ hoàn toàn lỗi L1/L2 khỏi danh sách phát hiện).
 
 ---
 
@@ -13,30 +13,30 @@
 - **Bài toán:** Phần mềm quản lý chung cư mini cho thuê **ASHES**, phục vụ 5 vai trò (Quản trị hệ thống, Chủ nhà, Quản lý, Kế toán, Người thuê).
 - **Giá trị cốt lõi:** Tự động hóa chu trình lập hóa đơn hằng tháng (`G1`), kiểm soát công nợ/thu tiền minh bạch (`G2`), cổng tự phục vụ cho người thuê (`G3`), báo cáo doanh thu – thu chi – lợi nhuận cho chủ nhà (`G4`) và kiểm soát dấu vết điều chỉnh/nhật ký (`G5`).
 
-### 1.2. Đánh giá 3 User Stories & Acceptance Criteria
+### 1.2. Đánh giá 3 User Stories & 23 Acceptance Criteria
 
-| US ID | Nhóm nghiệp vụ | Khớp Product Vision? | Đánh giá tính rõ ràng, đầy đủ, kiểm thử được của AC | Phát hiện thiếu / mơ hồ |
+| US ID | Nhóm nghiệp vụ | Khớp Product Vision? | Đánh giá tính rõ ràng, đầy đủ, kiểm thử được của AC | Phát hiện thiếu / mâu thuẫn giữa các artefact |
 | :--- | :--- | :--- | :--- | :--- |
-| **US-16** (*Thêm khoản phát sinh trước khi phát hành*, 6 AC) | Khoản thu, chỉ số, hóa đơn | **Khớp** (`G1`, `G5`) | Cấu trúc Given–When–Then rõ ràng, nêu rõ mã lỗi HTTP (`400`, `409`, `403`). | `AC-16-05` (`us-16.md` dòng 48) quy định phòng không có hợp đồng tính phí thì không thêm được khoản phát sinh (backend trả `409 ROOM_NOT_OCCUPIED`), nhưng chưa quy định nhãn phân biệt phòng `MAINTENANCE` (bảo trì) trên dropdown UI → phòng bảo trì `P103` rơi vào nhánh `else` gắn nhãn `"Chưa phát hành"` (`UR-F01`). |
-| **US-25** (*Chủ nhà xem báo cáo thu, chi và lợi nhuận*, 5 AC) | Công nợ, thu chi, báo cáo | **Khớp** (`G4`) | Công thức tính thu thuần, tổng chi, lợi nhuận (`AC-25-02`, `AC-25-03`) và giới hạn 12 tháng (`AC-25-04`) kiểm thử được rõ ràng. | `AC-25-01` mô tả người dùng chọn khoảng tháng rồi mới xem (nên màn hình chờ chọn kèm câu hướng dẫn là đúng AC); ghi nhận mức **góp ý UX** về việc đồng nhất khoảng mặc định 6 tháng như `/reports/revenue` (không tính là lỗi vi phạm AC). |
-| **US-31** (*Gửi yêu cầu sửa chữa/phản ánh và theo dõi*, 14 AC) | Cổng người thuê | **Khớp** (`G3`, pain point `P7`) | Rất chi tiết về vòng đời trạng thái (`Mới → Đang xử lý → Hoàn thành / Từ chối`), biên độ dài và tài khoản chỉ đọc (`AC-31-12`). | `AC-31-01` (`us-31.md` dòng 50) chỉ mô tả gửi thành công, chưa quy định xử lý khi mất kết nối mạng/timeout (và mục 5 tự ghi chưa chốt quyền tự hủy yêu cầu) → phát sinh lỗi treo nút `Đang gửi…` khi mất mạng (`UR-F02`). |
+| **US-10** (*Gửi yêu cầu thay đổi người ở*, 7 AC) | Cổng người thuê & quản lý người ở | **Khớp** (`G3`, `BR-13..15`) | Cấu trúc Given–When–Then rõ ràng, liệt kê đủ 3 thao tác `ADD`, `MOVE_OUT`, `UPDATE` và dữ liệu mẫu `occupantId` (`us-10.md` mục 2 & 4). | Mâu thuẫn hợp đồng thiết kế giữa `us-10.md` (`AC-10-04`, `AC-10-05` yêu cầu gửi `occupantId` khi `MOVE_OUT`/`UPDATE`) với `API-Specification.md` `TEN-07` & `occupant-view.ts` (`NAME_ONLY` lược bỏ hoàn toàn `id` & `moveOutDate` khỏi `/me/room` và `/me/contract`) → 2/3 thao tác chết hoàn toàn (**`UR-F01` — L4**). Ngoài ra `GET /requests` & `GET /requests/:id` trả CCCD 12 số trần không ghi nhật ký `PERSONAL_DATA_VIEWED` dù `BR-36` yêu cầu ghi nhật ký truy cập CCCD. |
+| **US-09** (*Gia hạn, kết thúc và thanh lý hợp đồng*, 10 AC) | Vòng đời hợp đồng & thanh lý / cấn cọc | **Khớp** (`G1`, `G2`, `BR-11`, `BR-38`) | Bao phủ đầy đủ gia hạn, trùng thời gian, chốt công tơ, cấn cọc bật/tắt, hủy trước ngày vào ở (`AC-09-08`) và idempotency (`AC-09-10`). | 1) `AC-09-08` quy định hủy hợp đồng chưa bắt đầu thì *"hoàn đủ cọc và không lập hóa đơn thanh lý"*, nhưng không đồng bộ với quy tắc thu tiền phòng theo chu kỳ nhiều tháng (`rentCycleMonths = 3`) tự phát hành sớm hóa đơn `RENT_CYCLE` → nuốt sạch `3.000.000 ₫` cọc và tạo `3.581.000 ₫` nợ ma (**`UR-F03` — L3**).<br>2) `BR-11`/`BR-21` và `CTR-02` cho phép tạo hợp đồng mới khi phòng trả giữa tháng, nhưng thiết kế DB `invoices_room_period_uk` & `meter_readings_room_type_period_uk` lại khóa duy nhất theo `(room_id, period_id)` thay vì hợp đồng → hợp đồng mới giữa tháng mất toàn bộ hóa đơn tháng (**`UR-F02` — L4**). |
+| **US-16** (*Thêm khoản phát sinh trước khi phát hành*, 6 AC) | Khoản thu, chỉ số & hóa đơn | **Khớp** (`G1`, `G5`, `BR-17`, `BR-36`) | Rõ mã lỗi HTTP (`400`, `409`, `404`, `403`) và hành vi xem trước/phát hành kỳ tháng. | Thiếu quy định nối liền giữa `extra_charges` (`US-16`, `BIL-06`) với luồng thanh lý sớm (`US-09`, `CTR-04`/`CTR-08`, `AC-09-04`): khi phòng chưa phát hành hóa đơn tháng làm thủ tục thanh lý sớm, khoản phát sinh đã ghi nhận trước đó bị bỏ rơi hoàn toàn khỏi hóa đơn thanh lý và khóa vĩnh viễn xóa kỳ hóa đơn (**`UR-F04` — L3**). |
 
 ---
 
-## 2. UR02 — Nghiệm thu trực tiếp 25 Acceptance Criteria trên `cb83bb1`
+## 2. UR02 — Nghiệm thu trực tiếp 23 Acceptance Criteria trên `cb83bb1`
 
 - **Khai báo của Nhóm 17 (`172880_SE_17_Checklist_v2.xlsx`):** 34/34 User Stories trong phạm vi (307 AC) đạt **100% Done**, `17/17` lỗi trong `bug-report.md` đã sửa.
-- **Tiêu chí nghiệm thu tổng hợp:** Đạt từng AC ở tầng API/nghiệp vụ **và** không còn lỗi hợp lệ trên giao diện/quy trình của US đó.
+- **Tiêu chí nghiệm thu tổng hợp:** Đạt từng AC ở tầng API/nghiệp vụ **và** không còn lỗi nghiệp vụ/kiến trúc mức L3–L4 trên luồng thực thi của US đó.
 
 ### 2.1. Tổng hợp kết quả theo từng User Story
 
-| US ID | Số AC | Kết quả kiểm thử 25 AC (`cb83bb1`) | Sai lệch so với khai báo `100% Done` | Minh chứng |
+| US ID | Số AC | Kết quả kiểm thử 23 AC (`cb83bb1`) | Lỗi mức L3/L4 phát hiện so với khai báo `100% Done` | Minh chứng |
 | :--- | :---: | :--- | :--- | :--- |
-| **US-16** | 6 | **6/6 AC tầng API PASS**, nhưng **UI còn 2 lỗi (`UR-F01`, `UR-F03`)** | 1) Dropdown `extra-charges-client.tsx:116-134` gắn nhãn `"Phòng P103 · Chưa phát hành"` cho phòng đang bảo trì `MAINTENANCE`, nhập xong bấm lưu mới bị chặn `409` (`UR-F01`).<br>2) `BUG-09` (`bug-report.md` dòng 25) khai đã sửa *"Lấy kỳ từ đường dẫn"*, nhưng `extra-charges-client.tsx:60-67` chỉ dùng `useState("")`, F5 vẫn nhảy về `periods[0]` (`UR-F03`). | [55a_cb83bb1_p103_dropdown.png](./screenshots/55a_cb83bb1_p103_dropdown.png) · [55b_cb83bb1_p103_409_rejected.png](./screenshots/55b_cb83bb1_p103_409_rejected.png) · [56a](./screenshots/56a_cb83bb1_bug09_before_f5.png) / [56b](./screenshots/56b_cb83bb1_bug09_after_f5.png) · [Log AC](./logs/01_cb83bb1_ac_and_tc_verification.txt) |
-| **US-25** | 5 | **5/5 AC PASS** (không có lỗi vi phạm AC) | Khớp AC (`100%`). Ghi nhận góp ý UX nạp sẵn 6 tháng ở `UR03`. | [35_nv08_profit.png](./screenshots/35_nv08_profit.png) · [35d_nv08_profit_result.png](./screenshots/35d_nv08_profit_result.png) · [Log AC](./logs/01_cb83bb1_ac_and_tc_verification.txt) |
-| **US-31** | 14 | **14/14 AC đường chuẩn PASS**, nhưng **còn lỗi ngoại lệ mất mạng nằm ngoài AC (`UR-F02`)** | Khi bật Offline và bấm *Gửi yêu cầu* (tiêu đề `"Kiểm tra mất mạng sạch"`), nút treo cứng `Đang gửi…` >12s không báo lỗi rồi âm thầm gửi khi có mạng lại. | [57_cb83bb1_offline_stuck.png](./screenshots/57_cb83bb1_offline_stuck.png) · [12_nv02_p101_req_submitted.png](./screenshots/12_nv02_p101_req_submitted.png) · [Log AC](./logs/01_cb83bb1_ac_and_tc_verification.txt) |
+| **US-10** | 7 | **6/7 AC PASS**, **`AC-10-04` tắc ở UI/API người thuê (`UR-F01` — L4)** | `occupant-view.ts:71-72` (`NAME_ONLY`) xóa trường `id` & `moveOutDate` khỏi `GET /me/room` và `GET /me/contract`, khiến cả 2 luồng `MOVE_OUT` & `UPDATE` chết cứng (`POST /me/requests` trả `400`, UI `/me/requests` luôn báo *"Chưa lấy được danh sách người ở của phòng"* dù danh sách người ở bên trái có đủ 2 người). | [60_cb83bb1_urf01_l4_moveout_blocked.png](./screenshots/60_cb83bb1_urf01_l4_moveout_blocked.png) · [Log 23 AC](./logs/03_cb83bb1_l3_l4_and_23ac_verification.txt) |
+| **US-09** | 10 | **8/10 AC PASS**, **`AC-09-08` FAIL (`UR-F03` — L3)**, **`AC-09-04` bỏ sót khoản phát sinh (`UR-F04` — L3)**, **đổi khách giữa tháng hỏng hóa đơn tháng (`UR-F02` — L4)** | 1) Hủy `UPCOMING` 3 tháng `HDG-P104-UP3M` trước ngày vào ở nuốt `3.000.000 ₫` cọc & để lại `3.581.000 ₫` nợ ma `TP-20261226-P104` (**`UR-F03`**).<br>2) Đổi khách giữa tháng `P101` bị `invoices_room_period_uk` khóa `ALREADY_ISSUED` theo HĐ cũ, HĐ mới không lập được hóa đơn tháng (**`UR-F02`**). | [61_cb83bb1_urf02_l4_turnover_already_issued.png](./screenshots/61_cb83bb1_urf02_l4_turnover_already_issued.png) · [62_cb83bb1_urf03_l3_cancel_upcoming_deposit_seized.png](./screenshots/62_cb83bb1_urf03_l3_cancel_upcoming_deposit_seized.png) · [Log 23 AC](./logs/03_cb83bb1_l3_l4_and_23ac_verification.txt) |
+| **US-16** | 6 | **6/6 AC đơn lẻ PASS**, nhưng **mất nhất quán khi liên thông thanh lý `US-09` (`UR-F04` — L3)** | Khoản phát sinh `"Sửa kính vỡ" 500.000 ₫` trên `P102` (chưa phát hành) bị bỏ sót khỏi hóa đơn thanh lý, biến mất khỏi `/billing/extra-charges` sau thanh lý và khóa chết `DELETE /billing-periods/:id` bằng `409 PERIOD_IN_USE`. | [63_cb83bb1_urf04_l3_extra_charge_dropped_settle.png](./screenshots/63_cb83bb1_urf04_l3_extra_charge_dropped_settle.png) · [Log 23 AC](./logs/03_cb83bb1_l3_l4_and_23ac_verification.txt) |
 
-### 2.2. Bảng chi tiết kết quả kiểm chứng từng AC (25/25 AC — trích từ `logs/01_cb83bb1_ac_and_tc_verification.txt`)
+### 2.2. Bảng chi tiết kết quả kiểm chứng từng AC (23/23 AC — trích từ `logs/03_cb83bb1_l3_l4_and_23ac_verification.txt`)
 
 | US | AC ID | Cách thử trên `cb83bb1` (`git rev-parse HEAD = cb83bb10d6a2d2202a4ecc10810cb9379097e27c`) | Kết quả thực tế | Đánh giá |
 | :--- | :--- | :--- | :--- | :---: |
@@ -44,24 +44,22 @@
 | **US-16** | `AC-16-02` | Gửi 4 payload sai: mô tả rỗng, mô tả 101 ký tự, `amount = 0`, `amount = 15000.5` | Cả 4 ca trả `400 VALIDATION_ERROR` | **PASS** |
 | **US-16** | `AC-16-03` | Thêm khoản phát sinh cho phòng `P101` đã phát hành hóa đơn kỳ `12/2026` | HTTP `409 PERIOD_ALREADY_ISSUED` | **PASS** |
 | **US-16** | `AC-16-04` | `DELETE /billing-periods/{cur}/extra-charges/{id}` trước khi phát hành rồi kiểm tra lại preview | HTTP `204`, biến mất khỏi preview | **PASS** |
-| **US-16** | `AC-16-05` | Thêm khoản phát sinh cho phòng trống `P104`, phòng bảo trì `P103` và kỳ không tồn tại; đồng thời mở UI `/billing/extra-charges` chọn `P103` | API: `P104=409`, `P103=409 ROOM_NOT_OCCUPIED`, `badPeriod=404`. **UI:** dropdown gắn nhãn sai `P103 · Chưa phát hành`, bấm Lưu mới báo `409` (`55a`, `55b`) | **API PASS / UI LỖI (`UR-F01`)** |
+| **US-16** | `AC-16-05` | Thêm khoản phát sinh cho `P104` (trống), `P103` (bảo trì) và `periodId` không tồn tại | `P104=409`, `P103=409`, `badPeriod=404` | **PASS** |
 | **US-16** | `AC-16-06` | Thử `POST .../extra-charges` bằng 3 vai trò `ketoan01`, `chunha01`, `nguoithue_p101` | Cả 3 vai trò trả `403 FORBIDDEN` | **PASS** |
-| **US-25** | `AC-25-01` | `chunha01` gọi `GET /reports/profit?fromMonth=2026-01&toMonth=2026-12` | HTTP `200`, trả đủ 12 tháng tăng dần | **PASS** |
-| **US-25** | `AC-25-02` | Kiểm tra kỳ `2026-11`: đối chiếu `profit == revenue - expenses` và mảng `expensesByCategory` | HTTP `200`: `rev=10.515.000`, `exp=750.000`, `profit=9.765.000`, `2` danh mục chi | **PASS** |
-| **US-25** | `AC-25-03` | Kiểm tra khoảng không phát sinh (`2026-01`–`2026-02`) | HTTP `200`: `revenue=0, expenses=0, profit=0, expensesByCategory=[]` | **PASS** |
-| **US-25** | `AC-25-04` | Gửi 3 ca lỗi: đảo thứ tự (`2026-12`..`2026-10`), quá 12 tháng (`2025-12`..`2026-12`), sai định dạng (`2026-13`) | Cả 3 ca trả `400` | **PASS** |
-| **US-25** | `AC-25-05` | Gọi `/reports/profit` khi chưa đăng nhập, bằng `quanly01` và `nguoithue_p101` | `anon=401`, `QL=403`, `NT=403` | **PASS** |
-| **US-31** | `AC-31-01` | `nguoithue_p101` `POST /me/requests` (`MAINTENANCE`, tiêu đề hợp lệ); thêm thử nghiệm ngoại lệ mất mạng trên UI | API: HTTP `201`, `status=NEW`. **UI Offline:** nút treo cứng `Đang gửi…` >12s (`57_cb83bb1_offline_stuck.png`) | **AC PASS / LỖI NGOÀI AC (`UR-F02`)** |
-| **US-31** | `AC-31-02` | Kiểm tra biên độ dài tiêu đề: rỗng, 4 ký tự, 101 ký tự, đúng 5 ký tự | `empty=400`, `4=400`, `101=400`, `5=201` | **PASS** |
-| **US-31** | `AC-31-03` | Kiểm tra biên độ dài mô tả: 1001 ký tự vs đúng 1000 ký tự | `1001=400`, `1000=201` | **PASS** |
-| **US-31** | `AC-31-04` | Thử giả mạo `roomId` (`P102`) và trộn payload `occupantChange` vào yêu cầu `MAINTENANCE` | `roomId=400`, `occupantChange=400` | **PASS** |
-| **US-31** | `AC-31-05` | `nguoithue_p101` gọi `GET /me/requests` | HTTP `200`, chỉ trả các yêu cầu thuộc `P101` (`onlyP101=true`) | **PASS** |
-| **US-31** | `AC-31-06` | `quanly01` lọc `GET /requests?type=MAINTENANCE&status=NEW` và `PATCH /:id/status` sang `IN_PROGRESS` | `list=200`, `patch=200 (IN_PROGRESS)` | **PASS** |
-| **US-31** | `AC-31-07` | `quanly01` chuyển `IN_PROGRESS → DONE` kèm `responseNote`, kiểm tra thông báo của `nguoithue_p101` | `patch=200 (DONE)`, số thông báo tăng `3 → 4` | **PASS** |
-| **US-31** | `AC-31-08` | Từ chối `REJECTED` với `responseNote` rỗng, 501 ký tự và lý do hợp lệ | `empty=400`, `501=400`, hợp lệ `200 (REJECTED)` | **PASS** |
-| **US-31** | `AC-31-09` | Chuyển trạng thái sai: `DONE → IN_PROGRESS`, `REJECTED → IN_PROGRESS`, `NEW → DONE` | Cả 3 ca bị chặn `409` | **PASS** |
-| **US-31** | `AC-31-10` | Gọi `PATCH /status` lên yêu cầu `OCCUPANT_CHANGE` và `POST /approve` lên yêu cầu `MAINTENANCE` | Cả 2 ca bị chặn `409` | **PASS** |
-| **US-31** | `AC-31-11` | Xác nhận chuyển `DONE` không tự sinh khoản thu; Quản lý thêm thủ công qua `US-16` | Không sinh tự động; thêm/xóa thủ công hoạt động ở `AC-16-01`/`04` | **PASS** |
-| **US-31** | `AC-31-12` | Tài khoản chỉ đọc `nguoithue_p301` thử `POST /me/requests` và `GET /me/requests` | `POST=403`, `GET=200` | **PASS** |
-| **US-31** | `AC-31-13` | Kiểm tra RBAC: `ketoan01`, `chunha01`, `nguoithue_p101` gọi `GET /requests` & `PATCH /status` | Cả 4 ca sai quyền trả `403` | **PASS** |
-| **US-31** | `AC-31-14` | Gọi `GET /me/requests` và `POST /me/requests` không có phiên đăng nhập | Cả 2 ca trả `401` | **PASS** |
+| **US-10** | `AC-10-01` | `nguoithue_p101` `POST /me/requests` (`OCCUPANT_CHANGE`, `ADD`, đủ 4 trường bắt buộc `"Phạm Văn D"`) | HTTP `201`, `status=PENDING`, danh sách người ở chưa đổi | **PASS** |
+| **US-10** | `AC-10-02` | `quanly01` `POST /requests/{id}/approve` cho yêu cầu `ADD` ở trên | HTTP `200 (APPROVED)`, `"Phạm Văn D"` thêm vào phòng `P101`, thông báo tăng `3 → 4` | **PASS** |
+| **US-10** | `AC-10-03` | Gửi yêu cầu `ADD` với tiêu đề ngắn (`3` ký tự) hoặc thiếu trường `idNumber` | Cả 2 ca trả `400 VALIDATION_ERROR` | **PASS** |
+| **US-10** | `AC-10-04` | Người thuê `nguoithue_p101` mở `/me/requests` chọn `Xin người rời đi` (`MOVE_OUT`) và kiểm tra luồng duyệt `MOVE_OUT` người đứng tên | **Tầng UI/API người thuê chết cứng (`UR-F01` L4):** `GET /me/room` & `/me/contract` trả 0 trường `id`/`moveOutDate`, `POST MOVE_OUT` thiếu `id` bị `400`, UI chặn cứng (ảnh `60`). Chỉ khi mượn `id` từ Quản lý gửi hộ thì `approve` mới trả `409 PRIMARY_TENANT_CANNOT_MOVE_OUT` | **API PASS / UI TẮC (`UR-F01` L4)** |
+| **US-10** | `AC-10-05` | `nguoithue_p101` thử gọi trực tiếp `POST /rooms/:id/occupants`, `PATCH /occupants/:id`, `MOVE_OUT` người phòng `P102`; `quanly01` thử `POST /me/requests` | `directAdd=403`, `directPatch=403`, `qlMeReq=403`, `crossRoomMoveOut=404` | **PASS** |
+| **US-10** | `AC-10-06` | `quanly01` từ chối yêu cầu với `responseNote` rỗng (`400`), có lý do (`200 REJECTED`), và duyệt lại yêu cầu đã `APPROVED` (`409`) | `rejectEmpty=400`, `rejectValid=200 (REJECTED)`, `reApproveDone=409` | **PASS** |
+| **US-10** | `AC-10-07` | Tài khoản chỉ đọc `nguoithue_p301` (`READ_ONLY`) gửi `POST /me/requests` (`OCCUPANT_CHANGE`) | HTTP `403 FORBIDDEN` | **PASS** |
+| **US-09** | `AC-09-01` | `quanly01` gia hạn hợp đồng `P102` với phụ lục `PL-01` đến `2028-12-31` | HTTP `200`, `newEndDate=2028-12-31`, giữ nguyên ID & tài khoản | **PASS** |
+| **US-09** | `AC-09-02` | Tạo hợp đồng kế tiếp trên `P203` (`2028-01-01..2028-12-31`) rồi gia hạn hợp đồng trước trùng vào `2028-06-30` | HTTP `409 CONTRACT_PERIOD_OVERLAP` | **PASS** |
+| **US-09** | `AC-09-03` | Gia hạn `P102` kèm giá thuê mới `3.200.000 ₫`, xác nhận hóa đơn cũ giữ nguyên | HTTP `200`, áp dụng giá mới cho chu kỳ sau | **PASS** |
+| **US-09** | `AC-09-04` | Thêm khoản phát sinh `"Sửa kính vỡ" 500.000 ₫` cho `P102` (chưa phát hành kỳ 12), sau đó thanh lý sớm `P102` | Thanh lý cơ bản chạy `200` & phòng về `VACANT`, **nhưng khoản phát sinh `500.000 ₫` bị bỏ sót hoàn toàn khỏi hóa đơn thanh lý (`UR-F04` L3, ảnh `63`)** | **CƠ BẢN PASS / SÓT PHÁT SINH (`UR-F04` L3)** |
+| **US-09** | `AC-09-05` | Gọi `settlement-preview` trên `P102` với `applyDeposit: true` so với `applyDeposit: false` | `true`: cấn `3.000.000`, hoàn `0`, còn nợ `25.386.000`; `false`: cấn `0`, hoàn `3.000.000`, còn nợ `28.386.000` | **PASS** |
+| **US-09** | `AC-09-06` | Gọi `settlement-preview` trên `P102` nhưng bỏ trống chỉ số `WATER` | HTTP `400 VALIDATION_ERROR` | **PASS** |
+| **US-09** | `AC-09-07` | Thanh lý `P101` (đã phát hành hóa đơn kỳ `12/2026`), kiểm tra không tính lại tiền phòng; sau đó tạo HĐ2 cho `P101` từ `26/12/2026` | Thanh lý HĐ1 không tính lại `RENT` (`AC-09-07` PASS), **nhưng HĐ2 giữa tháng trên `P101` bị khóa `ALREADY_ISSUED` theo HĐ1 (`UR-F02` L4, ảnh `61`)** | **PASS (HĐ1) / HỎNG ĐỔI KHÁCH (`UR-F02` L4)** |
+| **US-09** | `AC-09-08` | Hủy hợp đồng `UPCOMING` 1 tháng (`P303`) vs `UPCOMING` 3 tháng (`P104`, `HDG-P104-UP3M`, cọc `3.000.000 ₫`) trước ngày vào ở | 1 tháng: hoàn đủ `3.000.000 ₫`; **3 tháng (`HDG-P104-UP3M`): FAIL trực tiếp `AC-09-08` — cọc `3.000.000 ₫` bị nuốt sạch (`refund=0`) và để lại `3.581.000 ₫` nợ ma `TP-20261226-P104` (`UR-F03` L3, ảnh `62`)** | **FAIL (`UR-F03` L3)** |
+| **US-09** | `AC-09-09` | `ketoan01` và `chunha01` thử gọi `POST /contracts/:id/renew` và `POST /contracts/:id/end` | Cả 4 ca đều bị chặn `403 FORBIDDEN` | **PASS** |
+| **US-09** | `AC-09-10` | Gửi lặp `POST /contracts/:id/end` với cùng khóa `Idempotency-Key` | HTTP `200`, trả nguyên `settlementInvoice.id` cũ, không nhân bản | **PASS** |

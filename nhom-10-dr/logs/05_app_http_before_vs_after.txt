@@ -1,18 +1,36 @@
-﻿
-================ HTTP SERVER: BEFORE_1b08d17 (port 4311) ================
-GET /api/health -> 200 {"ok":true,"service":"QLKTX API"}
-DR01 Login -> admin:200, quanly:200, sv01:200
-DR01 Query -> buildings:3, target female building=B (Tòa nhà B), available bedId=20
-DR-D01 POST /api/applications/7/approve (male -> female bld B) -> HTTP 200 | APPROVED
-DR-D02a PUT /api/invoices/9 (paid -> unpaid) -> HTTP 200 | status=unpaid
-DR-D02b POST /api/invoices (roomFee=-500000) -> HTTP 201 | total=-420000
-DR-D03 GET /api/auth/me (old JWT after Admin reset) -> HTTP 200 | user=sv01
+QLKTX (Group 10) — Live Express HTTP Server Before vs After Verification
+Timestamp: 2026-12-25T07:56:11.535Z
+BEFORE commit: 1b08d1700707767e35848165f3f2ba056267690c
+AFTER  commit: ba8fdca804e4641aefff0518ff94446a51239caa
 
-================ HTTP SERVER: AFTER_25e49d3 (port 4312) ================
+================ HTTP SERVER: BEFORE_1b08d17 (1b08d17, port 4321) ================
 GET /api/health -> 200 {"ok":true,"service":"QLKTX API"}
-DR01 Login -> admin:200, quanly:200, sv01:200
-DR01 Query -> buildings:3, target female building=B (Tòa nhà B), available bedId=20
-DR-D01 POST /api/applications/7/approve (male -> female bld B) -> HTTP 409 | Giới tính sinh viên không phù hợp với khu tòa nhà dành cho nữ (Tòa nhà B).
-DR-D02a PUT /api/invoices/9 (paid -> unpaid) -> HTTP 409 | Hóa đơn đã thanh toán không thể chỉnh sửa hoặc đảo trạng thái.
-DR-D02b POST /api/invoices (roomFee=-500000) -> HTTP 400 | Tiền phòng không được nhỏ hơn 0.
-DR-D03 GET /api/auth/me (old JWT after Admin reset) -> HTTP 401 | Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại.
+Login -> admin:200, quanly:200, sv01:200, sv02:200
+Query -> buildings:3, target female building=B (Tòa nhà B), available bedId=20, maleAppId=6
+DR-D01 [L3] POST /api/applications/6/approve (male -> female bld B) -> HTTP 200 | approved
+DR-D02a [L3] PUT /api/invoices/4 (paid -> unpaid) -> HTTP 200 | status=unpaid
+DR-D02b [L3] POST /api/invoices (roomFee=-500000) -> HTTP 201 | total=-390000
+DR-D03 [L3] POST /api/users/3/reset-password -> HTTP 200 | old JWT GET /api/auth/me -> HTTP 200 (user=sv01) | ctrl sv02 -> HTTP 200
+DR-D04a [L4] Terminate contract#4 (student=6, force=true) -> HTTP 200
+DR-D04b [L4] DELETE /api/students/6 -> HTTP 200 | deleted
+DR-D04c [L4] DELETE /api/beds/27 -> HTTP 200 | deleted
+DR-D04d [L4] Ledger stats BEFORE -> totalInvoices=9, paidTotal=9500000, unpaidTotal=5310000, c6Invoices=2
+DR-D04e [L4] Ledger stats AFTER  -> totalInvoices=7, paidTotal=7850000, unpaidTotal=3610000, c6Invoices=0
+DR-D04f [L4] sv06 account check -> studentId=null, POST /auth/login=200, Admin PUT /users/8 {isActive:false} -> HTTP 400 (Tài khoản sinh viên phải liên kết với hồ sơ sinh viên.)
+DR-D04-CTRL [L4] DELETE fresh student#7 -> HTTP 200 | linked JWT /auth/me -> HTTP 200 | linked re-login -> HTTP 200
+
+================ HTTP SERVER: AFTER_ba8fdca (ba8fdca, port 4322) ================
+GET /api/health -> 200 {"ok":true,"service":"QLKTX API"}
+Login -> admin:200, quanly:200, sv01:200, sv02:200
+Query -> buildings:3, target female building=B (Tòa nhà B), available bedId=20, maleAppId=6
+DR-D01 [L3] POST /api/applications/6/approve (male -> female bld B) -> HTTP 409 | Giới tính sinh viên không phù hợp với khu tòa nhà dành cho nữ (Tòa nhà B).
+DR-D02a [L3] PUT /api/invoices/4 (paid -> unpaid) -> HTTP 409 | Hóa đơn đã thanh toán không thể chỉnh sửa hoặc đảo trạng thái.
+DR-D02b [L3] POST /api/invoices (roomFee=-500000) -> HTTP 400 | Tiền phòng không được nhỏ hơn 0.
+DR-D03 [L3] POST /api/users/3/reset-password -> HTTP 200 | old JWT GET /api/auth/me -> HTTP 401 (Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại.) | ctrl sv02 -> HTTP 200
+DR-D04a [L4] Terminate contract#4 (student=6, force=true) -> HTTP 200
+DR-D04b [L4] DELETE /api/students/6 -> HTTP 409 | Không thể xóa hồ sơ sinh viên đã phát sinh 1 hợp đồng và 2 hóa đơn lịch sử (cần lưu giữ để đối soát và truy thu công nợ).
+DR-D04c [L4] DELETE /api/beds/27 -> HTTP 409 | Không thể xóa giường đã phát sinh 1 hợp đồng và 2 hóa đơn lịch sử (cần lưu giữ để đối soát và truy thu công nợ).
+DR-D04d [L4] Ledger stats BEFORE -> totalInvoices=8, paidTotal=11500000, unpaidTotal=3700000, c6Invoices=2
+DR-D04e [L4] Ledger stats AFTER  -> totalInvoices=8, paidTotal=11500000, unpaidTotal=3700000, c6Invoices=2
+DR-D04f [L4] sv06 account check -> studentId=6, POST /auth/login=200, Admin PUT /users/8 {isActive:false} -> HTTP 200 (isActive=false)
+DR-D04-CTRL [L4] DELETE fresh student#7 -> HTTP 200 | linked JWT /auth/me -> HTTP 401 | linked re-login -> HTTP 401

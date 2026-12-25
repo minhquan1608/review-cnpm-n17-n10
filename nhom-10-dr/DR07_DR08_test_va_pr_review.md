@@ -6,16 +6,16 @@
 
 - **Đối chiếu báo cáo kiểm thử (`docs/21-test-report.md`):** Nhóm khai báo 18 test tự động (17 mặc định Pass + 1 hiệu năng opt-in), 0 bug mở.
 - **Thực thi lại trên `1b08d17`:** `npm test` → **17/17 PASS** (`3.88s`, 1 perf test skipped).
-- **Rà soát chi tiết 6 Test Cases (kết hợp test gốc của nhóm và bộ ca kiểm thử bổ sung DR11):**
+- **Rà soát chi tiết 6 nhóm Test Cases (kết hợp 5 test gốc của nhóm và bộ 5 ca kiểm thử bổ sung DR11):**
 
 | # | Test Case | Nguồn | Mục tiêu & Đối chiếu `docs/21-test-report.md` | Kết quả thực thi trên `1b08d17` | Nhận xét chất lượng kiểm thử |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | **Test 5** (*Đăng ký ở & xếp chỗ, chống trùng*) | `server/test/integration.test.js` | Khớp `docs/21`: kiểm tra duyệt đơn và chống xếp trùng 1 giường. | **PASS** | Thiếu ca kiểm tra **khác giới tính tòa nhà** (nam vào tòa nữ) → bỏ lọt `DR-D01`. |
-| **2** | **Test 6** (*Quản lý tài khoản & đặt lại mật khẩu*) | `server/test/integration.test.js:352` | Khớp `docs/21`: kiểm tra Admin gọi `POST /users/:id/reset-password` trả `200` và đăng nhập lại bằng mật khẩu mới. | **PASS** | **Không kiểm tra JWT cũ sau khi reset** → bỏ lọt `DR-D03`. |
-| **3** | **Test 7** (*Hợp đồng: gia hạn, chuyển phòng, trả phòng*) | `server/test/integration.test.js:374` | Khớp `docs/21`: kiểm tra vòng đời hợp đồng & lịch sử. | **PASS** | Không kiểm tra chuyển phòng sang tòa khác giới tính (`DR-D01`). |
-| **4** | **Test 8** (*Hóa đơn: tính tiền, thanh toán, phân quyền*) | `server/test/integration.test.js:452` | Khớp `docs/21`: chỉ test tạo hóa đơn hợp lệ & thanh toán. | **PASS** | **Thiếu ca kiểm tra bất biến trạng thái `paid`** (theo `docs/13:58-72`) và tiền phòng âm → bỏ lọt `DR-D02`. |
+| **1** | **Test 5** (*Đăng ký ở & xếp chỗ, chống trùng*) | `server/test/integration.test.js` | Khớp `docs/21`: kiểm tra duyệt đơn và chống xếp trùng 1 giường. | **PASS** | Thiếu ca kiểm tra **khác giới tính tòa nhà** (nam vào tòa nữ) → bỏ lọt `DR-D01` (L3). |
+| **2** | **Test 6** (*Quản lý tài khoản & đặt lại mật khẩu*) | `server/test/integration.test.js:352` | Khớp `docs/21`: kiểm tra Admin gọi `POST /users/:id/reset-password` trả `200` và đăng nhập lại bằng mật khẩu mới. | **PASS** | **Không kiểm tra JWT cũ sau khi reset** → bỏ lọt `DR-D03` (L3). |
+| **3** | **Test 7** (*Hợp đồng: gia hạn, chuyển phòng, trả phòng*) | `server/test/integration.test.js:374` | Khớp `docs/21`: kiểm tra vòng đời hợp đồng & lịch sử. | **PASS** | Không kiểm tra chuyển phòng sang tòa khác giới tính (`DR-D01` L3) và không kiểm tra xóa sinh viên/giường sau `terminate(force=true)` gây mất sổ hóa đơn (`DR-D04` L4). |
+| **4** | **Test 8** (*Hóa đơn: tính tiền, thanh toán, phân quyền*) | `server/test/integration.test.js:452` | Khớp `docs/21`: chỉ test tạo hóa đơn hợp lệ & thanh toán. | **PASS** | **Thiếu ca kiểm tra bất biến trạng thái `paid`** (theo `docs/13:58-72`) và tiền phòng âm → bỏ lọt `DR-D02` (L3). |
 | **5** | **Test 16** (*Đổi mật khẩu lần đầu & vô hiệu hóa phiên cũ*) | `server/test/import-change-password.test.js` | Khớp `docs/21`: kiểm tra `auth.js` tăng `token_version` khi sinh viên tự đổi mật khẩu. | **PASS** | Test kỹ cho `auth.js` nhưng không áp dụng kiểm tra tương tự cho `users.js` (`reset-password`). |
-| **6** | **Bộ test bổ sung DR11** (`DR11-DR-D01`, `DR11-DR-D02a`, `DR11-DR-D02b`, `DR11-DR-D03`) | `server/test/dr11-review-fixes.test.js` | Kiểm thử trực tiếp 3 lỗi L3 (4 ca độc lập) đối với bản giao nộp `1b08d17`. | **0/4 PASS (4/4 FAIL)** trên `4c2c30c` (`1b08d17`) | Chứng minh báo cáo *"0 bug mở"* chưa phản ánh đủ các lỗi nghiệp vụ & bảo mật trọng yếu. |
+| **6** | **Bộ test bổ sung DR11** (`DR11-DR-D01`, `DR11-DR-D02a`, `DR11-DR-D02b`, `DR11-DR-D03`, `DR11-DR-D04`) | `server/test/dr11-review-fixes.test.js` | Kiểm thử trực tiếp **03 lỗi L3 + 01 lỗi L4** (5 ca độc lập kèm ca đối chứng) đối với bản giao nộp `1b08d17`. | **0/5 PASS (5/5 FAIL)** trên `93d4c54` (`1b08d17`) → **5/5 PASS** & **22/22 Regression PASS** trên `ba8fdca` | Chứng minh báo cáo *"0 bug mở"* chưa phản ánh đủ các lỗi nghiệp vụ, bảo mật và toàn vẹn lược đồ dữ liệu trọng yếu. |
 
 ---
 
@@ -40,4 +40,4 @@ Nguồn: `git show 22fdb69` (PR #18) và `git show 02e4f53` (PR #5) trên `trant
   2. **Rủi ro có sẵn liền kề mà người review PR nên phát hiện:** Ngay phía trên các dòng thêm mới trong `config.js:9` đã có sẵn khóa `JWT_SECRET` dự phòng công khai (`'ktx-dev-secret-change-me'`), nhưng quá trình mở & merge PR không rà soát và cảnh báo rủi ro này.
 
 ### Nhận xét chung về chất lượng PR của Nhóm 10
-- Kiểm tra toàn bộ 35 merge commit trên `1b08d17` bằng `git diff <merge>^1 <merge> --stat` cho thấy có tới **19/35 merge commit không thay đổi nội dung tệp nào** (trong bảng Checklist v2 nhóm đánh nhãn *"nội dung không đổi"* cho 16 PR), kết hợp với ~95% commit đẩy qua GitHub Web UI làm giảm hiệu quả kiểm soát chất lượng qua Pull Request.
+- Kiểm tra toàn bộ 35 merge commit trên `1b08d17` bằng `git diff <merge>^1 <merge> --stat` cho thấy có tới **19/35 merge commit không thay đổi nội dung tệp nào** (trong bảng Checklist v2 nhóm đánh nhãn *"nội dung không đổi"* cho 16 PR), kết hợp với ~98% commit đẩy qua GitHub Web UI làm giảm hiệu quả kiểm soát chất lượng qua Pull Request.

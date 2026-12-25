@@ -1,4 +1,6 @@
-﻿
+﻿=== DR11 FULL REGRESSION — Commit ba8fdca804e4641aefff0518ff94446a51239caa ===
+Command: npm test
+
 > ktx-management@1.0.0 test
 > npm test --workspace server
 
@@ -7,150 +9,157 @@
 > node --test
 
 TAP version 13
-# (node:7528) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:63428) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: DR11-DR-D01: Chặn xếp sinh viên nam vào tòa nữ khi duyệt đơn, tạo hợp đồng và chuyển phòng
 ok 1 - DR11-DR-D01: Chặn xếp sinh viên nam vào tòa nữ khi duyệt đơn, tạo hợp đồng và chuyển phòng
   ---
-  duration_ms: 148.0141
+  duration_ms: 200.6726
   type: 'test'
   ...
 # Subtest: DR11-DR-D02a: Chặn PUT đảo trạng thái hoặc sửa hóa đơn đã thanh toán (paid -> unpaid)
 ok 2 - DR11-DR-D02a: Chặn PUT đảo trạng thái hoặc sửa hóa đơn đã thanh toán (paid -> unpaid)
   ---
-  duration_ms: 12.0723
+  duration_ms: 19.2357
   type: 'test'
   ...
 # Subtest: DR11-DR-D02b: Chặn tiền phòng âm (roomFee < 0) trả 400 Bad Request
 ok 3 - DR11-DR-D02b: Chặn tiền phòng âm (roomFee < 0) trả 400 Bad Request
   ---
-  duration_ms: 2.264
+  duration_ms: 2.1981
   type: 'test'
   ...
 # Subtest: DR11-DR-D03: Admin đặt lại mật khẩu phải tăng token_version và vô hiệu hóa JWT cũ
 ok 4 - DR11-DR-D03: Admin đặt lại mật khẩu phải tăng token_version và vô hiệu hóa JWT cũ
   ---
-  duration_ms: 207.1053
+  duration_ms: 235.7842
   type: 'test'
   ...
-# (node:40432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: DR11-DR-D04 (L4): Chặn xóa sinh viên/giường/phòng đã có lịch sử hợp đồng-hóa đơn và không tạo tài khoản mồ côi
+ok 5 - DR11-DR-D04 (L4): Chặn xóa sinh viên/giường/phòng đã có lịch sử hợp đồng-hóa đơn và không tạo tài khoản mồ côi
+  ---
+  duration_ms: 127.9753
+  type: 'test'
+  ...
+# (node:70936) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: 14. Nhập Excel: phân quyền và tải file mẫu
-ok 5 - 14. Nhập Excel: phân quyền và tải file mẫu
+ok 6 - 14. Nhập Excel: phân quyền và tải file mẫu
   ---
-  duration_ms: 216.7805
+  duration_ms: 263.2234
   type: 'test'
   ...
 # Subtest: 15. Nhập Excel: tạo tài khoản, báo lỗi từng dòng, giữ MSSV số 0 đầu
-ok 6 - 15. Nhập Excel: tạo tài khoản, báo lỗi từng dòng, giữ MSSV số 0 đầu
+ok 7 - 15. Nhập Excel: tạo tài khoản, báo lỗi từng dòng, giữ MSSV số 0 đầu
   ---
-  duration_ms: 200.546
+  duration_ms: 256.1627
   type: 'test'
   ...
 # Subtest: 16. Đăng nhập tài khoản mới, bắt buộc đổi mật khẩu và vô hiệu hóa phiên cũ
-ok 7 - 16. Đăng nhập tài khoản mới, bắt buộc đổi mật khẩu và vô hiệu hóa phiên cũ
+ok 8 - 16. Đăng nhập tài khoản mới, bắt buộc đổi mật khẩu và vô hiệu hóa phiên cũ
   ---
-  duration_ms: 730.7669
+  duration_ms: 831.9537
   type: 'test'
   ...
 # Subtest: 17. Nhập Excel: từ chối file sai định dạng, thiếu cột, quá số dòng, công thức, macro
-ok 8 - 17. Nhập Excel: từ chối file sai định dạng, thiếu cột, quá số dòng, công thức, macro
+ok 9 - 17. Nhập Excel: từ chối file sai định dạng, thiếu cột, quá số dòng, công thức, macro
   ---
-  duration_ms: 283.2322
+  duration_ms: 374.5127
   type: 'test'
   ...
 # Subtest: 18. Hiệu năng: nhập 1000 sinh viên từ Excel trong khoảng 30 giây
-ok 9 - 18. Hiệu năng: nhập 1000 sinh viên từ Excel trong khoảng 30 giây # SKIP
+ok 10 - 18. Hiệu năng: nhập 1000 sinh viên từ Excel trong khoảng 30 giây # SKIP
   ---
-  duration_ms: 0.787
+  duration_ms: 1.1212
   type: 'test'
   ...
-# (node:53092) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:62884) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: 1. Đăng nhập 3 vai trò và từ chối mật khẩu sai
-ok 10 - 1. Đăng nhập 3 vai trò và từ chối mật khẩu sai
+ok 11 - 1. Đăng nhập 3 vai trò và từ chối mật khẩu sai
   ---
-  duration_ms: 201.2091
+  duration_ms: 271.8267
   type: 'test'
   ...
 # Subtest: 2. Phân quyền: chỉ thấy/được làm đúng chức năng của vai trò
-ok 11 - 2. Phân quyền: chỉ thấy/được làm đúng chức năng của vai trò
+ok 12 - 2. Phân quyền: chỉ thấy/được làm đúng chức năng của vai trò
   ---
-  duration_ms: 11.7189
+  duration_ms: 10.7573
   type: 'test'
   ...
 # Subtest: 3. CRUD tòa nhà – phòng – giường và tìm phòng trống
-ok 12 - 3. CRUD tòa nhà – phòng – giường và tìm phòng trống
+ok 13 - 3. CRUD tòa nhà – phòng – giường và tìm phòng trống
   ---
-  duration_ms: 18.4533
+  duration_ms: 28.2589
   type: 'test'
   ...
 # Subtest: 4. CRUD hồ sơ sinh viên và tra cứu theo MSSV / tên / lớp
-ok 13 - 4. CRUD hồ sơ sinh viên và tra cứu theo MSSV / tên / lớp
+ok 14 - 4. CRUD hồ sơ sinh viên và tra cứu theo MSSV / tên / lớp
   ---
-  duration_ms: 11.9002
+  duration_ms: 16.389
   type: 'test'
   ...
 # Subtest: 5. Luồng đăng ký ở & xếp chỗ: gửi đơn, duyệt, gán giường, chống trùng
-ok 14 - 5. Luồng đăng ký ở & xếp chỗ: gửi đơn, duyệt, gán giường, chống trùng
+ok 15 - 5. Luồng đăng ký ở & xếp chỗ: gửi đơn, duyệt, gán giường, chống trùng
   ---
-  duration_ms: 239.7203
+  duration_ms: 275.7228
   type: 'test'
   ...
 # Subtest: 6. Thống kê, quản lý tài khoản và đặt lại mật khẩu
-ok 15 - 6. Thống kê, quản lý tài khoản và đặt lại mật khẩu
+ok 16 - 6. Thống kê, quản lý tài khoản và đặt lại mật khẩu
   ---
-  duration_ms: 98.1627
+  duration_ms: 118.1327
   type: 'test'
   ...
 # Subtest: 7. Hợp đồng: xem, gia hạn, chuyển phòng, trả phòng và lưu lịch sử
-ok 16 - 7. Hợp đồng: xem, gia hạn, chuyển phòng, trả phòng và lưu lịch sử
+ok 17 - 7. Hợp đồng: xem, gia hạn, chuyển phòng, trả phòng và lưu lịch sử
   ---
-  duration_ms: 95.457
+  duration_ms: 124.9976
   type: 'test'
   ...
 # Subtest: 8. Hóa đơn: tính tiền phòng/điện/nước, thanh toán và phân quyền
-ok 17 - 8. Hóa đơn: tính tiền phòng/điện/nước, thanh toán và phân quyền
+ok 18 - 8. Hóa đơn: tính tiền phòng/điện/nước, thanh toán và phân quyền
   ---
-  duration_ms: 14.7794
+  duration_ms: 21.6786
   type: 'test'
   ...
 # Subtest: 9. Thông báo: quản lý đăng, sinh viên nhận và phân quyền
-ok 18 - 9. Thông báo: quản lý đăng, sinh viên nhận và phân quyền
+ok 19 - 9. Thông báo: quản lý đăng, sinh viên nhận và phân quyền
   ---
-  duration_ms: 9.8717
+  duration_ms: 14.5533
   type: 'test'
   ...
 # Subtest: 10. Yêu cầu sửa chữa: sinh viên gửi, quản lý cập nhật trạng thái
-ok 19 - 10. Yêu cầu sửa chữa: sinh viên gửi, quản lý cập nhật trạng thái
+ok 20 - 10. Yêu cầu sửa chữa: sinh viên gửi, quản lý cập nhật trạng thái
   ---
-  duration_ms: 108.4166
+  duration_ms: 128.7816
   type: 'test'
   ...
 # Subtest: 11. Nhượng chỗ: chặn điều kiện sai, duyệt và cập nhật giường/hợp đồng
-ok 20 - 11. Nhượng chỗ: chặn điều kiện sai, duyệt và cập nhật giường/hợp đồng
+ok 21 - 11. Nhượng chỗ: chặn điều kiện sai, duyệt và cập nhật giường/hợp đồng
   ---
-  duration_ms: 119.9439
+  duration_ms: 141.0953
   type: 'test'
   ...
 # Subtest: 12. Tin nhượng chỗ công khai: đăng tin, nhận chỗ, duyệt và thông báo
-ok 21 - 12. Tin nhượng chỗ công khai: đăng tin, nhận chỗ, duyệt và thông báo
+ok 22 - 12. Tin nhượng chỗ công khai: đăng tin, nhận chỗ, duyệt và thông báo
   ---
-  duration_ms: 184.3371
+  duration_ms: 217.5378
   type: 'test'
   ...
 # Subtest: 13. Dashboard Sprint 2, Sprint 3 và xuất Excel
-ok 22 - 13. Dashboard Sprint 2, Sprint 3 và xuất Excel
+ok 23 - 13. Dashboard Sprint 2, Sprint 3 và xuất Excel
   ---
-  duration_ms: 51.1038
+  duration_ms: 53.4151
   type: 'test'
   ...
-1..22
-# tests 22
+1..23
+# tests 23
 # suites 0
-# pass 21
+# pass 22
 # fail 0
 # cancelled 0
 # skipped 1
 # todo 0
-# duration_ms 2480.8441
+# duration_ms 3069.4898
+

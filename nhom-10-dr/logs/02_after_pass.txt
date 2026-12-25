@@ -1,36 +1,45 @@
-﻿TAP version 13
-# (node:59828) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+﻿=== DR11 AFTER (PASS) — Commit ba8fdca804e4641aefff0518ff94446a51239caa ===
+Command: node --test server/test/dr11-review-fixes.test.js
+TAP version 13
+# (node:64704) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: DR11-DR-D01: Chặn xếp sinh viên nam vào tòa nữ khi duyệt đơn, tạo hợp đồng và chuyển phòng
 ok 1 - DR11-DR-D01: Chặn xếp sinh viên nam vào tòa nữ khi duyệt đơn, tạo hợp đồng và chuyển phòng
   ---
-  duration_ms: 147.0355
+  duration_ms: 213.9644
   type: 'test'
   ...
 # Subtest: DR11-DR-D02a: Chặn PUT đảo trạng thái hoặc sửa hóa đơn đã thanh toán (paid -> unpaid)
 ok 2 - DR11-DR-D02a: Chặn PUT đảo trạng thái hoặc sửa hóa đơn đã thanh toán (paid -> unpaid)
   ---
-  duration_ms: 13.0929
+  duration_ms: 20.3299
   type: 'test'
   ...
 # Subtest: DR11-DR-D02b: Chặn tiền phòng âm (roomFee < 0) trả 400 Bad Request
 ok 3 - DR11-DR-D02b: Chặn tiền phòng âm (roomFee < 0) trả 400 Bad Request
   ---
-  duration_ms: 2.2251
+  duration_ms: 6.0058
   type: 'test'
   ...
 # Subtest: DR11-DR-D03: Admin đặt lại mật khẩu phải tăng token_version và vô hiệu hóa JWT cũ
 ok 4 - DR11-DR-D03: Admin đặt lại mật khẩu phải tăng token_version và vô hiệu hóa JWT cũ
   ---
-  duration_ms: 207.6637
+  duration_ms: 279.9038
   type: 'test'
   ...
-1..4
-# tests 4
+# Subtest: DR11-DR-D04 (L4): Chặn xóa sinh viên/giường/phòng đã có lịch sử hợp đồng-hóa đơn và không tạo tài khoản mồ côi
+ok 5 - DR11-DR-D04 (L4): Chặn xóa sinh viên/giường/phòng đã có lịch sử hợp đồng-hóa đơn và không tạo tài khoản mồ côi
+  ---
+  duration_ms: 198.2572
+  type: 'test'
+  ...
+1..5
+# tests 5
 # suites 0
-# pass 4
+# pass 5
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1456.0354
+# duration_ms 2098.1745
+

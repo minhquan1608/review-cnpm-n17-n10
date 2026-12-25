@@ -1,11 +1,11 @@
 # Nhóm 17 (ASHES) — UR05: Kiểm thử Nghiệp vụ Hoàn chỉnh (E2E) & Đối chiếu Slide / Video Demo
 
-- **Kịch bản E2E cốt lõi đã chọn:** Chu trình vận hành tài chính liên vai trò của chung cư mini gồm **4 vai trò** (`quanly01 → ketoan01 → chunha01 → nguoithue_p101`):
-  1. **Quản lý (`quanly01`):** Lập hợp đồng chu kỳ 3 tháng cho phòng trống `P104` (tự sinh hóa đơn kỳ thuê `TP-20261220-P104` & cấp tài khoản tạm) → Ghi bổ sung chỉ số nước cho `P202` kỳ `12/2026` → Xem trước & Phát hành hóa đơn tháng (tự bỏ qua phòng thiếu chỉ số, chống phát hành trùng).
-  2. **Kế toán (`ketoan01`):** Ghi nhận thanh toán một phần `2.000.000 ₫` cho `HD-202612-P101` (sinh biên lai `BL-202612-0012`) → Lập phiếu điều chỉnh giảm `-85.000 ₫` cho `HD-202612-P101`.
-  3. **Chủ nhà (`chunha01`):** Duyệt phiếu điều chỉnh `-85.000 ₫` → Xem Báo cáo công nợ, Doanh thu, Thu-Chi-Lợi nhuận, Nhật ký hoạt động.
-  4. **Người thuê (`nguoithue_p101`):** Kiểm tra đồng bộ số dư hóa đơn `4.085.000 ₫ → 2.085.000 ₫ → 2.000.000 ₫` → Gửi yêu cầu sửa vòi nước → Quản lý tiếp nhận & hoàn thành → Kiểm tra đồng bộ trạng thái & chuông thông báo (`3 → 4`).
-- **Kết quả lõi E2E:** Toàn bộ chu trình tài chính chạy từ đầu đến cuối **khớp số liệu 100%** giữa Kế toán, Chủ nhà và Người thuê (`28.720.000 ₫ → 28.635.000 ₫` công nợ toàn tòa nhà).
+- **Kịch bản E2E cốt lõi đã chọn:** Chu trình vận hành tài chính & quản lý lưu trú liên vai trò gồm **4 vai trò** (`quanly01 → ketoan01 → chunha01 → nguoithue_p101`):
+  1. **Quản lý (`quanly01`):** Tạo/gia hạn/thanh lý hợp đồng (gồm chu kỳ 3 tháng `HDG-P104-UP3M` và đổi khách giữa tháng trên `P101`), ghi khoản phát sinh (`"Sửa kính vỡ" 500.000 ₫` cho `P102`), xem trước hóa đơn kỳ `12/2026` và duyệt yêu cầu thay đổi người ở (`US-10`).
+  2. **Kế toán (`ketoan01`):** Ghi nhận thanh toán một phần `2.000.000 ₫` cho `HD-202612-P101` → lập phiếu điều chỉnh giảm `-85.000 ₫` (`POST /invoices/:id/adjustments`) → đối chiếu hóa đơn trả trước & thanh lý.
+  3. **Chủ nhà (`chunha01`):** Duyệt phiếu điều chỉnh `-85.000 ₫` → đối chiếu báo cáo công nợ `/reports/debts` và nhật ký hoạt động `/audit-logs`.
+  4. **Người thuê (`nguoithue_p101`):** Đối soát số dư hóa đơn `4.085.000 ₫ → 2.085.000 ₫ → 2.000.000 ₫` → gửi yêu cầu `OCCUPANT_CHANGE` (`ADD` thành công, `MOVE_OUT`/`UPDATE` bị chặn cứng).
+- **Kết quả lõi E2E:** Đường chuẩn thu tiền + giảm trừ đồng bộ số liệu **100%** giữa Kế toán, Chủ nhà và Người thuê (`TC-UR-04` PASS). Tuy nhiên, khi nối liền các luồng vận hành thực tế giữa **Cổng người thuê ↔ Hợp đồng ↔ Khoản phát sinh ↔ Thanh lý ↔ Hóa đơn tháng**, hệ thống phát sinh **04 lỗi nghiêm trọng mức L3 và L4 (`UR-F01`–`UR-F04`)**.
 
 ---
 
@@ -14,10 +14,10 @@
 - **Slide:** `next_nest/report/slides/bao-cao-ashes.pdf` (31 trang).
 - **Video demo (từ Checklist v2 dòng 51):** [Link Google Drive Video demo Nhóm 17](https://drive.google.com/file/d/1xzKEgoKuUrU40RAnNH7CRP56MUQsjGCz/view?usp=sharing) — kịch bản quay trên bản live `https://ashes.eladevz.site`.
 
-| Hạng mục đối chiếu | Nội dung Slide / Video demo trình bày | Thực tế kiểm thử E2E độc lập trên `cb83bb1` | Điểm chưa thể hiện / Sai lệch phát hiện |
+| Hạng mục đối chiếu | Nội dung Slide / Video demo trình bày | Thực tế kiểm thử E2E độc lập trên `cb83bb1` | Điểm chưa thể hiện / Sai lệch nghiêm trọng (L3/L4) |
 | :--- | :--- | :--- | :--- |
-| **Chu trình lập HĐ → Hóa đơn → Thu tiền → Báo cáo** | Demo suôn sẻ trên dữ liệu sẵn có của bản live `ashes.eladevz.site`. | **Khớp:** Luồng nghiệp vụ chính hoạt động tốt, đồng bộ số liệu chính xác giữa 4 vai trò. | Video chỉ chạy đường chuẩn (happy path) trên bản live đã dựng sẵn. |
-| **Khoản phát sinh (`US-16`)** | Slide & Bug Report công bố `34/34` story hoàn thiện 100% và `BUG-09` (lấy kỳ từ đường dẫn) đã sửa. | **Lệch (`UR-F01`, `UR-F03`):** Dropdown gắn nhãn `Chưa phát hành` cho phòng đang bảo trì `P103` (bấm Lưu bị từ chối `409`); khi chọn kỳ cũ (`11/2026`) rồi F5 vẫn bị mất kỳ đang chọn và nhảy về kỳ mới nhất (`12/2026`) vì code không lưu kỳ vào URL. | Không xuất hiện trong kịch bản demo đường chuẩn. |
-| **Người thuê gửi yêu cầu khi mạng yếu/mất mạng (`US-31`)** | Video demo gửi yêu cầu thành công trong điều kiện mạng ổn định. | **Lệch (`UR-F02`):** Khi mất mạng, nút treo cứng ở `Đang gửi…` >12s không báo lỗi. | Chưa kiểm thử ngoại lệ kết nối trong kịch bản demo. |
+| **Thu tiền & điều chỉnh công nợ đa vai trò** | Demo thu tiền, lập & duyệt điều chỉnh đồng bộ 4 vai trò. | **Khớp 100% (`TC-UR-04` PASS):** `HD-202612-P101` giảm chính xác `4.085.000 → 2.085.000 → 2.000.000 ₫`. | Video chỉ chạy kịch bản đường chuẩn một hợp đồng tĩnh trên mỗi phòng. |
+| **Cổng người thuê thay đổi người ở (`US-10`)** | Slide & Checklist công bố `34/34` story hoàn thiện 100%. | **Lệch nghiêm trọng (`UR-F01` — L4):** Chỉ nhánh `ADD` chạy được; 2/3 thao tác `MOVE_OUT` & `UPDATE` chết cứng hoàn toàn do `NAME_ONLY` lược mất `occupant.id`. | Video demo bỏ qua thao tác xin người rời đi và sửa tên người ở. |
+| **Thanh lý, hủy HĐ trả trước & đổi khách giữa tháng (`US-09`, `US-16`)** | Slide giới thiệu hỗ trợ linh hoạt chu kỳ 1/3/6 tháng, hủy trước ngày vào ở, khoản phát sinh và thanh lý cấn cọc. | **Lệch nghiêm trọng (`UR-F02` L4, `UR-F03` L3, `UR-F04` L3):** Đổi khách giữa tháng khóa `ALREADY_ISSUED` theo HĐ cũ; hủy HĐ `UPCOMING` 3 tháng nuốt sạch `3.000.000 ₫` cọc & tạo `3.581.000 ₫` nợ ma; thanh lý sớm làm mất trắng khoản phát sinh `500.000 ₫` và khóa xóa kỳ hóa đơn. | Không thử nghiệm bất kỳ nhánh tương tác chéo nào trong kịch bản demo. |
 
-- **Ảnh chuỗi E2E & kiểm chứng `cb83bb1`:** [18_nv04_contract_created.png](./screenshots/18_nv04_contract_created.png), [26_nv05_preview_12_2026.png](./screenshots/26_nv05_preview_12_2026.png), [29_nv06_payment_saved.png](./screenshots/29_nv06_payment_saved.png), [33b_nv07_chunha_approved.png](./screenshots/33b_nv07_chunha_approved.png), [34b_nv07_p101_sync.png](./screenshots/34b_nv07_p101_sync.png), [55b_cb83bb1_p103_409_rejected.png](./screenshots/55b_cb83bb1_p103_409_rejected.png), [56b_cb83bb1_bug09_after_f5.png](./screenshots/56b_cb83bb1_bug09_after_f5.png), [57_cb83bb1_offline_stuck.png](./screenshots/57_cb83bb1_offline_stuck.png).
+- **Ảnh & log kiểm chứng `cb83bb1`:** [03_cb83bb1_l3_l4_and_23ac_verification.txt](./logs/03_cb83bb1_l3_l4_and_23ac_verification.txt) · [60_cb83bb1_urf01_l4_moveout_blocked.png](./screenshots/60_cb83bb1_urf01_l4_moveout_blocked.png) · [61_cb83bb1_urf02_l4_turnover_already_issued.png](./screenshots/61_cb83bb1_urf02_l4_turnover_already_issued.png) · [62_cb83bb1_urf03_l3_cancel_upcoming_deposit_seized.png](./screenshots/62_cb83bb1_urf03_l3_cancel_upcoming_deposit_seized.png) · [63_cb83bb1_urf04_l3_extra_charge_dropped_settle.png](./screenshots/63_cb83bb1_urf04_l3_extra_charge_dropped_settle.png).

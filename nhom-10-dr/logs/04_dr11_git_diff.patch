@@ -1,8 +1,8 @@
 ﻿diff --git a/server/src/contracts.js b/server/src/contracts.js
-index 9b4123b..fd978b4 100644
+index 9b4123b..44f3e27 100644
 --- a/server/src/contracts.js
 +++ b/server/src/contracts.js
-@@ -1,4 +1,16 @@
+@@ -1,4 +1,77 @@
  import { db } from './db.js';
 +import { conflict } from './errors.js';
 +
@@ -13,6 +13,67 @@ index 9b4123b..fd978b4 100644
 +    const buildingSuffix = buildingName ? ` (${buildingName})` : '';
 +    throw conflict(
 +      `Giới tính sinh viên không phù hợp với khu tòa nhà dành cho ${targetLabel}${buildingSuffix}.`,
++    );
++  }
++}
++
++export function assertNoHistoricalLedger({ studentId, bedId, roomId, buildingId }) {
++  let contractsCount = 0;
++  let invoicesCount = 0;
++  let label = 'dữ liệu';
++
++  if (studentId !== undefined) {
++    label = 'hồ sơ sinh viên';
++    contractsCount = db.prepare('SELECT COUNT(*) AS c FROM contracts WHERE student_id = ?').get(studentId).c;
++    invoicesCount = db
++      .prepare(
++        `SELECT COUNT(*) AS c FROM invoices i
++         JOIN contracts c ON c.id = i.contract_id
++         WHERE c.student_id = ?`,
++      )
++      .get(studentId).c;
++  } else if (bedId !== undefined) {
++    label = 'giường';
++    contractsCount = db.prepare('SELECT COUNT(*) AS c FROM contracts WHERE bed_id = ?').get(bedId).c;
++    invoicesCount = db
++      .prepare(
++        `SELECT COUNT(*) AS c FROM invoices i
++         JOIN contracts c ON c.id = i.contract_id
++         WHERE c.bed_id = ?`,
++      )
++      .get(bedId).c;
++  } else if (roomId !== undefined) {
++    label = 'phòng';
++    contractsCount = db.prepare('SELECT COUNT(*) AS c FROM contracts WHERE room_id = ?').get(roomId).c;
++    invoicesCount = db
++      .prepare(
++        `SELECT COUNT(*) AS c FROM invoices i
++         JOIN contracts c ON c.id = i.contract_id
++         WHERE c.room_id = ?`,
++      )
++      .get(roomId).c;
++  } else if (buildingId !== undefined) {
++    label = 'tòa nhà';
++    contractsCount = db
++      .prepare(
++        `SELECT COUNT(*) AS c FROM contracts c
++         JOIN rooms r ON r.id = c.room_id
++         WHERE r.building_id = ?`,
++      )
++      .get(buildingId).c;
++    invoicesCount = db
++      .prepare(
++        `SELECT COUNT(*) AS c FROM invoices i
++         JOIN contracts c ON c.id = i.contract_id
++         JOIN rooms r ON r.id = c.room_id
++         WHERE r.building_id = ?`,
++      )
++      .get(buildingId).c;
++  }
++
++  if (contractsCount > 0 || invoicesCount > 0) {
++    throw conflict(
++      `Không thể xóa ${label} đã phát sinh ${contractsCount} hợp đồng và ${invoicesCount} hóa đơn lịch sử (cần lưu giữ để đối soát và truy thu công nợ).`,
 +    );
 +  }
 +}
@@ -52,6 +113,46 @@ index cc68cc5..3701293 100644
  
      db.prepare("UPDATE beds SET status = 'occupied' WHERE id = ?").run(bed.id);
      db.prepare("UPDATE students SET bed_id = ?, updated_at = datetime('now') WHERE id = ?").run(
+diff --git a/server/src/routes/beds.js b/server/src/routes/beds.js
+index 9f01c48..7707d1d 100644
+--- a/server/src/routes/beds.js
++++ b/server/src/routes/beds.js
+@@ -3,6 +3,7 @@ import { db } from '../db.js';
+ import { authenticate, authorize } from '../middleware.js';
+ import { badRequest, conflict, notFound } from '../errors.js';
+ import { bedDTO } from '../serializers.js';
++import { assertNoHistoricalLedger } from '../contracts.js';
+ 
+ const router = Router();
+ router.use(authenticate);
+@@ -96,6 +97,7 @@ router.delete('/:id', authorize('manager', 'admin'), (req, res) => {
+   if (bed.status === 'occupied') {
+     throw conflict('Không thể xóa giường đang có sinh viên ở.');
+   }
++  assertNoHistoricalLedger({ bedId: id });
+   db.prepare('DELETE FROM beds WHERE id = ?').run(id);
+   res.json({ deleted: true });
+ });
+diff --git a/server/src/routes/buildings.js b/server/src/routes/buildings.js
+index b7eae3e..fca5ca8 100644
+--- a/server/src/routes/buildings.js
++++ b/server/src/routes/buildings.js
+@@ -3,6 +3,7 @@ import { db } from '../db.js';
+ import { authenticate, authorize } from '../middleware.js';
+ import { badRequest, conflict, notFound } from '../errors.js';
+ import { buildingDTO } from '../serializers.js';
++import { assertNoHistoricalLedger } from '../contracts.js';
+ 
+ const router = Router();
+ router.use(authenticate);
+@@ -115,6 +116,7 @@ router.delete('/:id', authorize('manager', 'admin'), (req, res) => {
+   if (occupied > 0) {
+     throw conflict('Không thể xóa tòa nhà đang có sinh viên ở. Hãy chuyển/trả phòng trước.');
+   }
++  assertNoHistoricalLedger({ buildingId: id });
+ 
+   db.prepare('DELETE FROM buildings WHERE id = ?').run(id);
+   res.json({ deleted: true });
 diff --git a/server/src/routes/contracts.js b/server/src/routes/contracts.js
 index e932898..3c5cd1b 100644
 --- a/server/src/routes/contracts.js
@@ -195,11 +296,91 @@ index 8d6af0e..699d188 100644
  
    const body = req.body || {};
    const values = buildInvoiceValues({
+diff --git a/server/src/routes/rooms.js b/server/src/routes/rooms.js
+index 8ff49ef..e0a9ec8 100644
+--- a/server/src/routes/rooms.js
++++ b/server/src/routes/rooms.js
+@@ -3,6 +3,7 @@ import { db, transaction } from '../db.js';
+ import { authenticate, authorize } from '../middleware.js';
+ import { badRequest, conflict, notFound } from '../errors.js';
+ import { roomDTO, bedDTO } from '../serializers.js';
++import { assertNoHistoricalLedger } from '../contracts.js';
+ 
+ const router = Router();
+ router.use(authenticate);
+@@ -221,6 +222,7 @@ router.delete('/:id', authorize('manager', 'admin'), (req, res) => {
+   if (occupied > 0) {
+     throw conflict('Không thể xóa phòng đang có sinh viên ở.');
+   }
++  assertNoHistoricalLedger({ roomId: id });
+ 
+   db.prepare('DELETE FROM rooms WHERE id = ?').run(id);
+   res.json({ deleted: true });
+diff --git a/server/src/routes/students.js b/server/src/routes/students.js
+index ac3d279..cbfc117 100644
+--- a/server/src/routes/students.js
++++ b/server/src/routes/students.js
+@@ -1,8 +1,9 @@
+ import express, { Router } from 'express';
+-import { db } from '../db.js';
++import { db, transaction } from '../db.js';
+ import { authenticate, authorize } from '../middleware.js';
+ import { badRequest, conflict, notFound } from '../errors.js';
+ import { studentDTO } from '../serializers.js';
++import { assertNoHistoricalLedger } from '../contracts.js';
+ import {
+   EXCEL_MIME,
+   buildTemplateWorkbook,
+@@ -187,7 +188,13 @@ router.delete('/:id', authorize('manager', 'admin'), (req, res) => {
+   if (student.bed_id) {
+     throw conflict('Sinh viên đang nội trú, không thể xóa hồ sơ. Hãy xử lý trả phòng trước.');
+   }
+-  db.prepare('DELETE FROM students WHERE id = ?').run(id);
++  assertNoHistoricalLedger({ studentId: id });
++  transaction(() => {
++    db.prepare(
++      'UPDATE users SET is_active = 0, token_version = token_version + 1 WHERE student_id = ?',
++    ).run(id);
++    db.prepare('DELETE FROM students WHERE id = ?').run(id);
++  });
+   res.json({ deleted: true });
+ });
+ 
 diff --git a/server/src/routes/users.js b/server/src/routes/users.js
-index df0e3ce..680cfe6 100644
+index df0e3ce..7f7994a 100644
 --- a/server/src/routes/users.js
 +++ b/server/src/routes/users.js
-@@ -137,10 +137,9 @@ router.post('/:id/reset-password', (req, res) => {
+@@ -110,11 +110,19 @@ router.put('/:id', (req, res) => {
+     throw forbidden('Bạn không thể tự khóa hoặc tự hạ quyền tài khoản của mình.');
+   }
+ 
+-  const studentId = validateStudentLink(role, pick('studentId', current.student_id), id);
++  const rawStudentId = pick('studentId', current.student_id);
++  const studentId =
++    role === 'student' && !isActive && !rawStudentId
++      ? null
++      : validateStudentLink(role, rawStudentId, id);
++
++  const shouldBumpToken =
++    !isActive || role !== current.role || studentId !== current.student_id;
+ 
+   db.prepare(
+     `UPDATE users
+-     SET full_name = ?, role = ?, email = ?, phone = ?, student_id = ?, is_active = ?
++     SET full_name = ?, role = ?, email = ?, phone = ?, student_id = ?, is_active = ?,
++         token_version = token_version + ?
+      WHERE id = ?`,
+   ).run(
+     fullName,
+@@ -123,6 +131,7 @@ router.put('/:id', (req, res) => {
+     pick('phone', current.phone) || null,
+     studentId,
+     isActive ? 1 : 0,
++    shouldBumpToken ? 1 : 0,
+     id,
+   );
+ 
+@@ -137,10 +146,9 @@ router.post('/:id/reset-password', (req, res) => {
    if (!password || String(password).length < 6) {
      throw badRequest('Mật khẩu mới phải có ít nhất 6 ký tự.');
    }
@@ -213,3 +394,29 @@ index df0e3ce..680cfe6 100644
    res.json({ updated: true });
  });
  
+diff --git a/server/src/schema.sql b/server/src/schema.sql
+index e488374..81fbb9d 100644
+--- a/server/src/schema.sql
++++ b/server/src/schema.sql
+@@ -124,9 +124,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_applications_pending_student
+ CREATE TABLE IF NOT EXISTS contracts (
+   id         INTEGER PRIMARY KEY AUTOINCREMENT,
+   contract_code TEXT,
+-  student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+-  room_id    INTEGER NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
+-  bed_id     INTEGER NOT NULL REFERENCES beds(id) ON DELETE CASCADE,
++  student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE RESTRICT,
++  room_id    INTEGER NOT NULL REFERENCES rooms(id) ON DELETE RESTRICT,
++  bed_id     INTEGER NOT NULL REFERENCES beds(id) ON DELETE RESTRICT,
+   start_date TEXT    NOT NULL,
+   end_date   TEXT,
+   deposit    REAL    NOT NULL DEFAULT 0,
+@@ -216,7 +216,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_transfer_requests_pending
+ -- ---------------------------------------------------------------------
+ CREATE TABLE IF NOT EXISTS invoices (
+   id              INTEGER PRIMARY KEY AUTOINCREMENT,
+-  contract_id     INTEGER NOT NULL REFERENCES contracts(id) ON DELETE CASCADE,
++  contract_id     INTEGER NOT NULL REFERENCES contracts(id) ON DELETE RESTRICT,
+   period          TEXT    NOT NULL, -- YYYY-MM
+   room_fee        REAL    NOT NULL DEFAULT 0,
+   electricity_fee REAL    NOT NULL DEFAULT 0,

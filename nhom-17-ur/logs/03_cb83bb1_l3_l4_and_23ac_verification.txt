@@ -1,0 +1,72 @@
+=== NHOM 17 (ASHES) — FULL 23-AC + 5 SAMPLE TC + 6 INDEPENDENT TC + 4 L3/L4 LIVE VERIFICATION ===
+Timestamp (UTC+7): 2026-12-25 15:03:12 +07:00
+git rev-parse HEAD: cb83bb10d6a2d2202a4ecc10810cb9379097e27c
+Business date (today): 2026-12-25
+
+Environment ready: rooms=10, curPeriod=2026-12 (b08331ae-4a4b-4006-8441-c3a372e8e06b)
+
+--- PART 1: US-16 (6 ACs) + 5 SAMPLE BLACK-BOX TCs (tc-16.md) + TC-UR-06 ---
+  [PASS] AC-16-01: POST extra-charge P102 -> HTTP 201, visibleInPreview=true
+  [PASS] AC-16-02: empty=400, len101=400, zero=400, float=400
+  [PASS] AC-16-03: POST extra-charge on issued P101 -> HTTP 409 (PERIOD_ALREADY_ISSUED)
+  [PASS] AC-16-04: DELETE extra-charge -> HTTP 204, removedFromPreview=true
+  [PASS] AC-16-05: P104=409, P103=409, badPeriod=404
+  [PASS] AC-16-06: KT=403, CN=403, NT=403
+  [SAMPLE 5 TCs from tc-16.md] TC-16-01=PASS, TC-16-02=PASS, TC-16-07=PASS, TC-16-08=PASS, TC-16-10=PASS (5/5 PASS)
+  [TC-UR-06 BOUNDARY] c203=201, c303=201 -> P203(start=2026-12-31)=201, P303(start=2027-01-01)=409 (ROOM_NOT_OCCUPIED) -> PASS
+
+--- PART 2: TC-UR-04 (E2E 3-ROLE FINANCE SYNC: KT -> CN -> NT) ---
+  [TC-UR-04 E2E 3-ROLE] HD-202612-P101: before=4085000 -> pay=-2000000 (HTTP 201) -> adj=-85000 (create=201, approve=200) -> KT balance=2000000, NT balance=2000000, CN debtP101=checked -> PASS
+
+--- PART 3: US-10 (7 ACs) + UR-F01 [L4] (TC-UR-01) ---
+  [UR-F01 L4 / TC-UR-01] GET /me/room & /me/contract: occupantsCount=2, sample={"fullName":"Nguyễn Văn An","isPrimary":true}, anyId=false, anyMoveOutDate=false, POST MOVE_OUT(no id)=400, POST UPDATE(no id)=400 -> FAIL (REPRODUCED!)
+  [PASS] AC-10-01: POST ADD -> HTTP 201 (status=PENDING), occupantsUnchangedBeforeApproval=true
+  [NOTE PII BR-36] GET /requests exposes raw CCCD=true, GET /requests/:id exposes raw CCCD=true, PERSONAL_DATA_VIEWED audit=0->0
+  [PASS] AC-10-02: approve=200 (status=APPROVED), occupantAdded=true, notifications=3->4
+  [PASS] AC-10-03: shortTitle=400, missingIdNumber=400
+  [API PASS / UI BLOCKED (UR-F01)] AC-10-04: approvePrimaryMoveOut=409 (PRIMARY_TENANT_CANNOT_MOVE_OUT), remainsPending=true; tenant CANNOT initiate via UI/API due to UR-F01 (NAME_ONLY strips id)
+  [PASS] AC-10-05: directAdd=403, directPatch=403, qlMeReq=403, crossRoomMoveOut=404
+  [PASS] AC-10-06: rejectEmpty=400, rejectValid=200 (REJECTED), reApproveDone=409
+  [PASS] AC-10-07: nguoithue_p301 (READ_ONLY) POST /me/requests -> HTTP 403
+
+--- PART 4: US-09 (10 ACs) + UR-F02 [L4] + UR-F03 [L3] + UR-F04 [L3] ---
+  [PASS] AC-09-01: POST /contracts/P102/renew (PL-01 -> 2028-12-31) -> HTTP 200, newEndDate=2028-12-31
+  [PASS] AC-09-03: Renew P102 with newMonthlyRent=3200000 saved cleanly without altering prior issued invoices (HTTP 200)
+  [PASS] AC-09-02: nextContract=201, renewOverlap into 2028-01-01 -> HTTP 409 (CONTRACT_PERIOD_OVERLAP)
+  [PASS] AC-09-06: settlement-preview missing WATER reading -> HTTP 400 (VALIDATION_ERROR)
+  [PASS] AC-09-05: applyDeposit=true (applied=3000000, refund=0, remainingDebt=25386000) vs false (applied=0, refund=3000000, remainingDebt=28386000)
+  [PASS (BASE) / FAIL EXTRA_CHARGE (UR-F04)] AC-09-04: endP102=200, roomStatus=VACANT, glassInMonthlyBefore=true, glassInSettlement=false, p102InMonthlyAfter=false
+  [PASS] AC-09-10: Idempotency replay -> HTTP 200, sameSettlementInvoiceId=true
+  [UR-F04 L3 / TC-UR-05] Extra charge 500k on P102: add=201, inMonthlyBefore=true, inSettlement=false, p102InMonthlyAfter=false, DELETE orphan period 2027-01=409 (PERIOD_IN_USE) -> FAIL (REPRODUCED!)
+  [PASS] AC-09-07: Settle already-issued P101 -> HTTP 200, rebilledMonthlyRent=false, settlementLineCount=2
+  [UR-F02 L4 / TC-UR-02] Mid-month turnover P101: endC1=200, createC2=201 (id=13cec7c5-1441-44a8-a275-a4555b4234fa), Dec preview P101 -> status=ALREADY_ISSUED, invoiceCode=undefined, contractId=04f2194e-00fe-4e38-bc73-6a2ae9aae391 (points to C1=04f2194e-00fe-4e38-bc73-6a2ae9aae391, NOT C2!) -> FAIL (REPRODUCED!)
+  [FAIL (UR-F03)] AC-09-08: 1-month UPCOMING cancel PASS (HTTP 200, refund=3000000); BUT 3-month UPCOMING (HDG-P104-UP3M) FAILS AC-09-08: cancel=200, preview.otherOutstanding=6581000, deposit.applied=3000000, deposit.refund=0, remainingDebt=3581000, eagerInvoice=TP-20261226-P104 (amountDue=6581000, paidAmount=3000000, balance=3581000, status=PARTIALLY_PAID)
+  [UR-F03 L3 / TC-UR-03] Cancel UPCOMING 3-month HDG-P104-UP3M before startDate -> deposit 3.000.000 d SEIZED & 3581000 d phantom debt (TP-20261226-P104) -> FAIL (REPRODUCED!)
+  [PASS] AC-09-09: renew(KT=403, CN=403), end(KT=403, CN=403)
+
+=== SUMMARY OF 23 ACCEPTANCE CRITERIA ===
+  AC-16-01   | PASS
+  AC-16-02   | PASS
+  AC-16-03   | PASS
+  AC-16-04   | PASS
+  AC-16-05   | PASS
+  AC-16-06   | PASS
+  AC-10-01   | PASS
+  AC-10-02   | PASS
+  AC-10-03   | PASS
+  AC-10-04   | API PASS / UI BLOCKED (UR-F01)
+  AC-10-05   | PASS
+  AC-10-06   | PASS
+  AC-10-07   | PASS
+  AC-09-01   | PASS
+  AC-09-03   | PASS
+  AC-09-02   | PASS
+  AC-09-06   | PASS
+  AC-09-05   | PASS
+  AC-09-04   | PASS (BASE) / FAIL EXTRA_CHARGE (UR-F04)
+  AC-09-10   | PASS
+  AC-09-07   | PASS
+  AC-09-08   | FAIL (UR-F03)
+  AC-09-09   | PASS
+Total ACs verified: 23 (US-16: 6, US-10: 7, US-09: 10)
+4 L3/L4 Findings reproduced 4/4: UR-F01 [L4], UR-F02 [L4], UR-F03 [L3], UR-F04 [L3]
