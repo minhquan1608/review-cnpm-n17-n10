@@ -19,3 +19,13 @@ UR-F03 [L3] Cancelled UPCOMING invoice /invoices/a752c50e-1191-450f-bab2-f77aa53
   [SCREENSHOT] 62_cb83bb1_urf03_l3_cancel_upcoming_deposit_seized.png (157 KB) @ 2026-12-25 15:20:16
 UR-F04 [L3] Settlement invoice /invoices/0380dbf3-db8f-4343-a3ae-5d2bf284fdac contains 'Sửa kính vỡ': false
   [SCREENSHOT] 63_cb83bb1_urf04_l3_extra_charge_dropped_settle.png (153 KB) @ 2026-12-25 15:21:11
+
+=== SUPPLEMENTARY SCREENSHOTS (UR-F02 NEW CONTRACT + UR-F04 BEFORE EXPANDED & FULL-TABLE AFTER) ===
+Timestamp: 2026-12-26 00:40:54 +07:00
+git rev-parse HEAD: cb83bb10d6a2d2202a4ecc10810cb9379097e27c
+UR-F02 [L4] P101 contracts page showing both ended HDG-P101-2026 (25/12/2026) and active HDG-P101-TURNOVER (26/12/2026 - 26/12/2027, 3.500.000 d):
+  [SCREENSHOT] 61b_cb83bb1_urf02_p101_new_contract.png (176 KB)
+UR-F04 [L3] BEFORE settle: P102 expanded in /billing-periods/{2026-12}/preview (total=4.104.000 d) contains 'Sửa kính vỡ' (500.000 d): true
+  [SCREENSHOT] 63a_cb83bb1_urf04_preview_with_500k_before_settle.png (221 KB, fullPage=true) @ 2026-12-26 00:40:45
+UR-F04 [L3] AFTER settle P102 (realistic readings 1100 kWh / 170 m3): TL-20261226-P102 (total=3.203.000 d, balance=203.000 d) full-page invoice contains 'Sửa kính vỡ': false
+  [SCREENSHOT] 63_cb83bb1_urf04_l3_extra_charge_dropped_settle.png (196 KB, fullPage=true) @ 2026-12-26 00:40:54
