@@ -21,7 +21,7 @@
 - **Cách tái hiện:** Kiểm thử tự động ngày `23/12/2026 02:06` trên `1b08d17`; chạy lại `DR11-DR-D01` trên `93d4c54` và qua HTTP server thật (`25/12/2026`, `05_app_http_before_vs_after.txt`) → `POST /api/applications/6/approve` cho sinh viên nam vào giường tòa nữ `B` trả **`200 OK`** thay vì `409 Conflict`. Bộ test được gộp lại thành một commit ngày `25/12/2026` (`93d4c54`) để thêm ca `DR-D04`, nên ngày tác giả vẫn là `23/12`.
 - **Phạm vi ảnh hưởng:** Tương tác liên thành phần `Building ↔ Room ↔ Bed ↔ Student ↔ Application ↔ Contract`, vi phạm quy tắc phân khu nam/nữ của KTX.
 - **Minh chứng (Google Drive):** [Thư mục DR-D01](https://drive.google.com/drive/folders/18goZ8vyiUbE0k5XbZDyzcTW3b9uj3o3M) · [Video MP4 Before vs After](https://drive.google.com/file/d/1GrZ2KFp1SuOfNOoNpwLMw8LriUFwK_ZJ/view?usp=sharing) · [Ảnh Before (lỗi)](https://drive.google.com/file/d/19XUPC8kcc6cGYt1sIR20iKB4_PmK3IPB/view?usp=sharing) · [Ảnh After (chặn 409)](https://drive.google.com/file/d/1pCGJG6uydn5OdfqbxWcrEM_U9WSIh9iP/view?usp=sharing) · [Log tái hiện](https://drive.google.com/file/d/1rNNo5qSxnz7GBrXI-kx2GOQXBWOK4iQg/view?usp=sharing).
-- **Phản hồi của nhóm phát triển:** Chưa gửi.
+- **Phản hồi của nhóm phát triển:** Đã xác nhận lỗi.
 
 ### DR-D02 (`202416324-DR03-01-02`, Mức L3): Cho phép sửa và đảo ngược hóa đơn đã thanh toán `paid → unpaid` (lỗi chính) & chấp nhận tiền phòng âm (lỗi phụ)
 - **Vị trí lỗi:** `server/src/routes/invoices.js:241-288` (`PUT /:id`) và `server/src/routes/invoices.js:29-54` (`buildInvoiceValues`).
@@ -33,7 +33,7 @@
 - **Cách tái hiện:** Kiểm thử tự động ngày `23/12/2026 02:06` trên `1b08d17`, chạy lại `DR11-DR-D02a` (`PUT` đảo `paid → unpaid` trả **`200`**) và `DR11-DR-D02b` (`POST roomFee: -500000` trả **`201`**, `total = -390000`) trên `93d4c54` và HTTP server thật (`25/12/2026`). Bộ test được gộp lại thành một commit ngày `25/12/2026` (`93d4c54`) để thêm ca `DR-D04`, nên ngày tác giả vẫn là `23/12`.
 - **Phạm vi ảnh hưởng:** Phá vỡ tính bất biến chứng từ đã thu tiền và làm sai lệch số liệu công nợ/doanh thu tổng hợp.
 - **Minh chứng (Google Drive):** [Thư mục DR-D02](https://drive.google.com/drive/folders/1SUZiY0BeCQ4TgyJpfvr_Km1KaJazqxbF) · [Video MP4 Before vs After](https://drive.google.com/file/d/1CSMQQ2DL5ezA365in8hK3XeybDZMa4Xa/view?usp=sharing) · [Ảnh Before (lỗi)](https://drive.google.com/file/d/1Zv1Y6y5les5dLSxsFpnLZMcWaiS0Oz6H/view?usp=sharing) · [Ảnh After (chặn 409/400)](https://drive.google.com/file/d/1nJq1ppw_Kii7mvSWWzy5SY2ZMqRqDr7i/view?usp=sharing) · [Log tái hiện](https://drive.google.com/file/d/1ceC_QrvEmtdnaoVy6vXkASH3-gmtA7O5/view?usp=sharing).
-- **Phản hồi của nhóm phát triển:** Chưa gửi.
+- **Phản hồi của nhóm phát triển:** Đã xác nhận lỗi.
 
 ### DR-D03 (`202416324-DR03-01-03`, Mức L3): Admin đặt lại mật khẩu không thu hồi JWT cũ
 - **Vị trí lỗi:** `server/src/routes/users.js:132-145` (`POST /:id/reset-password`).
@@ -42,7 +42,7 @@
 - **Cách tái hiện:** Kiểm thử tự động ngày `23/12/2026 02:06` trên `1b08d17`, chạy lại `DR11-DR-D03` trên `93d4c54` và HTTP server thật (`25/12/2026`) → đăng nhập `sv01` lấy `oldToken` → Admin reset mật khẩu `sv01` → gọi `GET /api/auth/me` bằng `oldToken` vẫn trả **`200 OK`** thay vì `401`. Bộ test được gộp lại thành một commit ngày `25/12/2026` (`93d4c54`) để thêm ca `DR-D04`, nên ngày tác giả vẫn là `23/12`.
 - **Phạm vi ảnh hưởng:** Tương tác giữa quản trị tài khoản (`users.js`) và xác thực phiên (`middleware.js` / `auth.js`) — phiên bị lộ vẫn hoạt động sau khi Admin reset mật khẩu.
 - **Minh chứng (Google Drive):** [Thư mục DR-D03](https://drive.google.com/drive/folders/1RCfyqWwUj2mC3jJyGm-DQ1ONxu6K6idO) · [Video MP4 Before vs After](https://drive.google.com/file/d/1ZkNE1yVP4Wi9MculCw43eyod6ijARigK/view?usp=sharing) · [Ảnh Before (JWT cũ 200)](https://drive.google.com/file/d/1oxbav0SYm-Ta43rLN0WeZQ-A4df3ez72/view?usp=sharing) · [Ảnh After (thu hồi 401)](https://drive.google.com/file/d/1aKOjfgJz3bME7Hj33gn_QiXW9_-ou5rz/view?usp=sharing) · [Log tái hiện](https://drive.google.com/file/d/1bipGIzOxKChwKF3QIb7FvYbkpJNeLNNX/view?usp=sharing).
-- **Phản hồi của nhóm phát triển:** Chưa gửi.
+- **Phản hồi của nhóm phát triển:** Đã xác nhận lỗi.
 
 ### DR-D04 (`202416324-DR04-01-04`, Mức L4 — Sai sót thiết kế CSDL & kiến trúc phân tầng xóa): `ON DELETE CASCADE` xóa sổ hợp đồng/hóa đơn lịch sử và tạo tài khoản sinh viên mồ côi không thể khóa
 - **Vị trí lỗi:** `server/src/schema.sql:30, 49, 93, 127-129, 144, 178, 219` (`ON DELETE CASCADE` / `ON DELETE SET NULL`), 4 route xóa chỉ kiểm tra đang lưu trú (`server/src/routes/buildings.js:103-121`, `rooms.js:213-227`, `beds.js:92-101`, `students.js:183-192`), và `server/src/routes/users.js:35, 113`.
@@ -54,7 +54,7 @@
   3. Tài khoản `sv06` trở thành mồ côi (`studentId = null`), vẫn đăng nhập thành công (`POST /api/auth/login` → **`200`**), và khi Admin gọi `PUT /api/users/8 { isActive: false }` để khóa thì bị từ chối **`HTTP 400`** (*"Tài khoản sinh viên phải liên kết với hồ sơ sinh viên."*).
 - **Phạm vi ảnh hưởng:** Sai sót thiết kế lược đồ CSDL & phân tầng (L4): xóa hồ sơ/giường/phòng đã trả chỗ làm mất sổ cái doanh thu – công nợ và tạo tài khoản sinh viên mồ côi vượt tầm kiểm soát của Admin.
 - **Minh chứng (Google Drive):** [Thư mục DR-D04](https://drive.google.com/drive/folders/1YJOJQmbNSHhF07nDY7VblPhQ8YoV4AQD) · [Video MP4 Before vs After](https://drive.google.com/file/d/1URYMmfrXBi9FquQcJSuUnVIv5tkEFTmK/view?usp=sharing) · [Ảnh Before (Dashboard tụt doanh thu)](https://drive.google.com/file/d/1FLPOV2H2E3Cl8mhWhmVrnXeNDtP2sWOn/view?usp=sharing) · [Ảnh After (chặn 409 trên UI)](https://drive.google.com/file/d/1qWSVN9wfRspHFVZIm8AW0hbh7s0bA_Do/view?usp=sharing) · [Ảnh After (Dashboard bảo toàn 100%)](https://drive.google.com/file/d/1_4ONVmEEV4GRvDfae87gCAm7fH44_4_-/view?usp=sharing) · [Log tái hiện](https://drive.google.com/file/d/1E0dwo09P6NSGQNrPFeGbyLWs_UcM0tsU/view?usp=sharing).
-- **Phản hồi của nhóm phát triển:** Chưa gửi.
+- **Phản hồi của nhóm phát triển:** Đã xác nhận lỗi.
 
 ---
 
